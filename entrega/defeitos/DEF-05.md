@@ -6,7 +6,7 @@
 | Severidade | Alta |
 | Prioridade | Alta |
 | Versão | RotaCerta 1.3.0 |
-| Caso | [CT-F11, CT-F12 e CT-F13](../03_casos_de_teste.md) |
+| Caso | [CT-F11, CT-F12, CT-F13 e CT-M04](../03_casos_de_teste.md) |
 | Teste que detecta | [`test_adicional_apenas_sobre_distancia`](../../tests/test_calculos.py) |
 
 ## Pré-condições
@@ -42,6 +42,8 @@ HTTP 200. O adicional incide no trecho rodado. Para 100 km, (4,90 × 100 × 1,20
 HTTP 200 com frete e total de R$ 900,00. A cobrança excedente de R$ 52,00 corresponde a 20% da parcela fixa de R$ 260,00.
 
 ## Evidência
+
+Em [CT-M04](../../tests/test_agendamentos.py), agendar V com carga perigosa e MOPP verdadeiro também reproduz a cobrança. O frete esperado é 210 × 1,20 + 80 = R$ 332,00. O POST retornou 201 com R$ 348,00 e o GET confirmou esse valor. Executar `pytest --runxfail -q "tests/test_agendamentos.py::test_agenda_com_mopp_informado[perigosa]"`.
 
 ```text
 frete_minimo: esperado 848.00, obtido 900.00 | valor_total: esperado 848.00, obtido 900.00

@@ -1,12 +1,12 @@
-# DEF-01 — Consulta de viagem inexistente retorna 404 sem a lista de erros
+# DEF-01 — Consulta e alteração de viagem inexistente retornam 404 sem a lista de erros
 
 | Campo | Valor |
 |---|---|
-| Regra violada | [Seção 2, formato padrão de erro](../../docs/ESPECIFICACAO.md) na consulta RF03 |
+| Regra violada | [Seção 2, formato padrão de erro](../../docs/ESPECIFICACAO.md) em RF03 e RF05 |
 | Severidade | Média |
 | Prioridade | Média |
 | Versão | RotaCerta 1.3.0 |
-| Caso | [CT-G02](../03_casos_de_teste.md) |
+| Caso | [CT-G02 e CT-S18](../03_casos_de_teste.md) |
 | Teste que detecta | [test_consulta_inexistente_retorna_erro_padrao](../../tests/test_consultas.py) |
 
 ## Pré-condições
@@ -38,6 +38,8 @@ HTTP 404 com o corpo abaixo. A consulta manteve a base vazia.
 ```
 
 ## Evidência
+
+O [teste de alteração de ID ausente](../../tests/test_status.py) reproduz o mesmo corpo com `PATCH /api/v1/viagens/999/status` e `{"status":"ENTREGUE"}`. A base permanece vazia. Executar `pytest --runxfail -q tests/test_status.py::test_altera_viagem_inexistente`.
 
 A divergência apareceu ao consultar um ID removido pelo reset (CT-H02). A reprodução direta com o ID 999 isolou a falha no formato da resposta de consulta.
 
