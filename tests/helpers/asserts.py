@@ -6,10 +6,20 @@ from collections import Counter
 from httpx import Response
 
 
+class ListaDeErrosAusente(AssertionError):
+    """O corpo JSON não contém a chave obrigatória 'erros'."""
+
+
 def validar_erro(resposta: Response, status: int, *campos: str) -> None:
     """Confere o formato de erro e, se informados, os campos sem exigir ordem."""
     assert resposta.status_code == status
-    erros = resposta.json()["erros"]
+    corpo = resposta.json()
+    assert isinstance(corpo, dict)
+    if "erros" not in corpo:
+        raise ListaDeErrosAusente(
+            f"HTTP {status}: esperava 'erros', recebi {list(corpo)}"
+        )
+    erros = corpo["erros"]
     assert isinstance(erros, list) and erros
     for erro in erros:
         assert isinstance(erro["campo"], str) and erro["campo"].strip()
