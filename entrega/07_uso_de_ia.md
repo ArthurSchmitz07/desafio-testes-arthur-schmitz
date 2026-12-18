@@ -20,9 +20,9 @@ Trechos das mensagens originais, com a grafia preservada.
 
 > “me mostre os possíveis achados antes de escrever o documento”
 
-> “importante: tem que ter log, funções reutilizaveis e fixtures, dentre outras coisas q vc achar necessario”
+> “importante: tem que ter log, funções reutilizaveis e fixtures”
 
-> “me explique os problemas de cada um antes de escrever o documento”
+> “acho ideal a gente ter um quadro kamban e as issues tambem com suas prioridades, outra coisa que é muito importante é a padronização dos commits.”
 
 > “a pipeline do github actions deveria gerar um relatorio contendo metricas da execução, seria bom rodar uma regressão e anexar o relatorio na issue pra ficar de evidencia”
 
