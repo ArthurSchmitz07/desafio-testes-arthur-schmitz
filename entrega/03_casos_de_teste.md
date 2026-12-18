@@ -82,7 +82,7 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 - **CT-F10.** (3,50 × 1.000,3 + 180) × 0,90 = 3.312,945. O meio centavo eleva o frete para R$ 3.312,95.
 - **CT-F12 e CT-F13.** 4,90 × 1.200,3 × 1,20 + 260 = 7.317,764. Com o desconto, 6.585,9876 vira R$ 6.585,99. Arredondar antes do desconto daria R$ 6.585,98. As três praças para cinco eixos custam R$ 111,00. Assim, cotação e viagem devem totalizar R$ 6.696,99.
 
-“Sim” identifica o teste automatizado. “Não” indica implementação pendente. Um ID pode ter várias entradas parametrizadas. Os testes estão agrupados em [smoke](../tests/test_smoke.py), [consultas](../tests/test_consultas.py), [cálculos](../tests/test_calculos.py) e [limites](../tests/test_limites.py). A referência DEF indica uma divergência reproduzida.
+Os 97 casos de regressão estão automatizados em [tests/](../tests/). “Não” identifica os 12 cenários exploratórios manuais. Um ID pode ter várias entradas parametrizadas. Os links DEF identificam as divergências reproduzidas em uma ou mais dessas entradas.
 
 ## Frete e pedágio
 
@@ -131,19 +131,19 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 
 | ID | Técnica | Regra | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-A01 | PE | RN01, RN02 | Variar um campo por vez em V. Placa `ABC-1234`, placa ` abc-1234 ` ou CPF `386.520.147-44` | 201, `ABC1234` e `38652014744` no retorno e na consulta | Funcional | Positivo | Regressão | Não |
-| CT-A02 | PE | RN01 | Placa Mercosul `QWE4R56` ou `qwe4r56` | 201, placa `QWE4R56` | Funcional | Positivo | Regressão | Não |
-| CT-A03 | PE | RN01 | Placa `AB12345`, `ABC1D2` ou vazia | 422 em `placa` | Funcional | Negativo | Regressão | Não |
-| CT-A04 | PE | RN02 | CPF `41023781204` com primeiro verificador zero | 201, preservar os 11 dígitos | Funcional | Positivo | Regressão | Não |
-| CT-A05 | PE | RN02 | CPF `38652014754` ou `38652014745` | 422 em `motorista_cpf` para cada dígito verificador alterado | Funcional | Negativo | Regressão | Não |
-| CT-A06 | PE | RN02 | CPF `11111111111` ou `00000000000` | 422 em `motorista_cpf` | Funcional | Negativo | Regressão | Não |
-| CT-A07 | VL | RN02 | CPF `3865201474` ou `386520147440` | 422 em `motorista_cpf` | Funcional | Negativo · limite | Regressão | Não |
-| CT-A08 | VL | RN03 | Nome ` L ` ou 100 letras A entre espaços | 201 para os comprimentos 1 e 100 | Funcional | Positivo · limite | Regressão | Não |
-| CT-A09 | VL | RN03 | Nome vazio, só espaços ou 101 letras A | 422 em `motorista_nome` | Funcional | Negativo · limite | Regressão | Não |
-| CT-A10 | PE | RN03 | Origem vazia | 422 em `origem` | Funcional | Negativo | Regressão | Não |
-| CT-A11 | PE | RN03 | Destino vazio | 422 em `destino` | Funcional | Negativo | Regressão | Não |
-| CT-A12 | PE | RN03 | Recife → Recife ou Recife → RECIFE | 422 pela igualdade das localidades | Funcional | Negativo | Regressão | Não |
-| CT-A13 | PE | RF02 | Omitir, um por vez, placa, nome, CPF, origem, destino e partida | 422 com o nome do campo omitido em cada tentativa | Contrato | Negativo | Regressão | Não |
+| CT-A01 | PE | RN01, RN02 | Variar um campo por vez em V. Placa `ABC-1234`, placa ` abc-1234 ` ou CPF `386.520.147-44` | 201, `ABC1234` e `38652014744` no retorno e na consulta | Funcional | Positivo | Regressão | Sim · `test_agenda_dados_validos` ([DEF-07](defeitos/DEF-07.md)) |
+| CT-A02 | PE | RN01 | Placa Mercosul `QWE4R56` ou `qwe4r56` | 201, placa `QWE4R56` | Funcional | Positivo | Regressão | Sim · `test_agenda_dados_validos` ([DEF-07](defeitos/DEF-07.md)) |
+| CT-A03 | PE | RN01 | Placa `AB12345`, `ABC1D2` ou vazia | 422 em `placa` | Funcional | Negativo | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A04 | PE | RN02 | CPF `41023781204` com primeiro verificador zero | 201, preservar os 11 dígitos | Funcional | Positivo | Regressão | Sim · `test_agenda_dados_validos` ([DEF-08](defeitos/DEF-08.md)) |
+| CT-A05 | PE | RN02 | CPF `38652014754` ou `38652014745` | 422 em `motorista_cpf` para cada dígito verificador alterado | Funcional | Negativo | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A06 | PE | RN02 | CPF `11111111111` ou `00000000000` | 422 em `motorista_cpf` | Funcional | Negativo | Regressão | Sim · `test_rejeita_cpf_repetido` ([DEF-09](defeitos/DEF-09.md)) |
+| CT-A07 | VL | RN02 | CPF `3865201474` ou `386520147440` | 422 em `motorista_cpf` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A08 | VL | RN03 | Nome ` L ` ou 100 letras A entre espaços | 201 para os comprimentos 1 e 100 | Funcional | Positivo · limite | Regressão | Sim · `test_agenda_dados_validos` |
+| CT-A09 | VL | RN03 | Nome vazio, só espaços ou 101 letras A | 422 em `motorista_nome` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A10 | PE | RN03 | Origem vazia | 422 em `origem` | Funcional | Negativo | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A11 | PE | RN03 | Destino vazio | 422 em `destino` | Funcional | Negativo | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A12 | PE | RN03 | Recife → Recife ou Recife → RECIFE | 422 pela igualdade das localidades | Funcional | Negativo | Regressão | Sim · `test_rejeita_dados_invalidos` |
+| CT-A13 | PE | RF02 | Omitir, um por vez, placa, nome, CPF, origem, destino e partida | 422 com o nome do campo omitido em cada tentativa | Contrato | Negativo | Regressão | Sim · `test_exige_campos_de_agendamento` |
 | CT-A14 | VL | RN04 | VUC com 3.001 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Sim · `test_impede_agendamento_acima_da_capacidade` |
 
 ## Partida e fuso horário
@@ -152,12 +152,12 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 
 | ID | Técnica | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-D01 | VL | D (2026-12-18) | 201, partida em D | Funcional | Positivo · limite | Regressão | Não |
-| CT-D02 | VL | D+90 (2027-03-18) | 201, partida em D+90 | Funcional | Positivo · limite | Regressão | Não |
-| CT-D03 | VL | D−1 (2026-12-17) | 422 em `data_partida` | Funcional | Negativo · limite | Regressão | Não |
-| CT-D04 | VL | D+91 (2027-03-19) | 422 em `data_partida` | Funcional | Negativo · limite | Regressão | Não |
-| CT-D05 | VL | Fixar 19/12 às 02:59:59Z e depois às 03:00:00Z em execuções separadas. Partida em 2026-12-18 nas duas | 201 às 23:59:59 de Recife. Um segundo depois, 422 em `data_partida`, pois já é dia 19 | Funcional | Positivo e negativo · limite | Regressão | Não |
-| CT-D06 | PE | Data inexistente `2027-02-29` ou formato `19/12/2026` | 422 em `data_partida` | Contrato | Negativo | Regressão | Não |
+| CT-D01 | VL | D (2026-12-18) | 201, partida em D | Funcional | Positivo · limite | Regressão | Sim · `test_partida_no_limite` |
+| CT-D02 | VL | D+90 (2027-03-18) | 201, partida em D+90 | Funcional | Positivo · limite | Regressão | Sim · `test_partida_no_limite` ([DEF-11](defeitos/DEF-11.md)) |
+| CT-D03 | VL | D−1 (2026-12-17) | 422 em `data_partida` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_partida_invalida` |
+| CT-D04 | VL | D+91 (2027-03-19) | 422 em `data_partida` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_partida_invalida` |
+| CT-D05 | VL | Fixar 19/12 às 02:59:59Z e depois às 03:00:00Z em execuções separadas. Partida em 2026-12-18 nas duas | 201 às 23:59:59 de Recife. Um segundo depois, 422 em `data_partida`, pois já é dia 19 | Funcional | Positivo e negativo · limite | Regressão | Sim · `test_meia_noite_recife` ([DEF-12](defeitos/DEF-12.md)) |
+| CT-D06 | PE | Data inexistente `2027-02-29` ou formato `19/12/2026` | 422 em `data_partida` | Contrato | Negativo | Regressão | Sim · `test_rejeita_partida_invalida` |
 
 ## Decisão sobre carga perigosa
 
@@ -165,12 +165,12 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 
 | ID | Técnica | Perigosa | MOPP | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-M01 | TD | Não | Verdadeiro | 201, total `290.00` | Funcional | Positivo | Regressão | Não |
-| CT-M02 | TD | Não | Falso | 201, total `290.00` | Funcional | Positivo | Regressão | Não |
+| CT-M01 | TD | Não | Verdadeiro | 201, total `290.00` | Funcional | Positivo | Regressão | Sim · `test_agenda_com_mopp_informado` |
+| CT-M02 | TD | Não | Falso | 201, total `290.00` | Funcional | Positivo | Regressão | Sim · `test_agenda_com_mopp_informado` |
 | CT-M03 | TD | Não | Omitido | 201, total `290.00` | Funcional | Positivo | Smoke + regressão | Sim · `test_agenda_carga_comum_sem_informar_mopp` |
-| CT-M04 | TD | Sim | Verdadeiro | 201, total `332.00` (210 × 1,20 + 80) | Funcional | Positivo | Regressão | Não |
+| CT-M04 | TD | Sim | Verdadeiro | 201, total `332.00` (210 × 1,20 + 80) | Funcional | Positivo | Regressão | Sim · `test_agenda_com_mopp_informado` ([DEF-05](defeitos/DEF-05.md)) |
 | CT-M05 | TD | Sim | Falso | 422 por falta de habilitação, lista vazia | Funcional | Negativo | Smoke + regressão | Sim · `test_rejeita_carga_perigosa_com_mopp_falso` |
-| CT-M06 | TD | Sim | Omitido | 422 pelo padrão falso, lista vazia | Funcional | Negativo | Regressão | Não |
+| CT-M06 | TD | Sim | Omitido | 422 pelo padrão falso, lista vazia | Funcional | Negativo | Regressão | Sim · `test_exige_mopp_em_carga_perigosa` ([DEF-10](defeitos/DEF-10.md)) |
 
 ## Decisão sobre disponibilidade
 
@@ -179,13 +179,13 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 | ID | Técnica | Estado anterior | CPF | Data | Segunda viagem | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-C01 | TD | AGENDADA | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Smoke + regressão | Sim · `test_bloqueia_segunda_reserva_do_mesmo_cpf` |
-| CT-C02 | TD | EM_TRANSITO | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Regressão | Não |
-| CT-C03 | TD | ENTREGUE | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
-| CT-C04 | TD | CANCELADA | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
-| CT-C05 | TD | AGENDADA | Outro | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
-| CT-C06 | TD | AGENDADA | Mesmo | Outra | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
-| CT-C07 | TD | AGENDADA | Mesmo | Mesma | Placa `123` (RN01) | 422 em `placa`, só a primeira | Funcional | Negativo | Regressão | Não |
-| CT-C08 | TD | AGENDADA | Mesmo | Mesma | Perigosa sem MOPP (RN11) | 422 pela exigência de MOPP, só a primeira | Funcional | Negativo | Regressão | Não |
+| CT-C02 | TD | EM_TRANSITO | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Regressão | Sim · `test_bloqueia_motorista_em_transito` ([DEF-13](defeitos/DEF-13.md)) |
+| CT-C03 | TD | ENTREGUE | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Sim · `test_agenda_sem_conflito` |
+| CT-C04 | TD | CANCELADA | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Sim · `test_agenda_sem_conflito` |
+| CT-C05 | TD | AGENDADA | Outro | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Sim · `test_agenda_sem_conflito` |
+| CT-C06 | TD | AGENDADA | Mesmo | Outra | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Sim · `test_agenda_sem_conflito` |
+| CT-C07 | TD | AGENDADA | Mesmo | Mesma | Placa `123` (RN01) | 422 em `placa`, só a primeira | Funcional | Negativo | Regressão | Sim · `test_valida_antes_do_conflito` |
+| CT-C08 | TD | AGENDADA | Mesmo | Mesma | Perigosa sem MOPP (RN11) | 422 pela exigência de MOPP, só a primeira | Funcional | Negativo | Regressão | Sim · `test_valida_antes_do_conflito` ([DEF-10](defeitos/DEF-10.md)) |
 
 ## Consulta individual
 
@@ -194,7 +194,7 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 | ID | Técnica | Preparação e ação | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-G01 | PE | Criar V, guardar a resposta e consultar o ID recebido | 200 com os dados gravados de V, inclusive ID, `criada_em`, estado e total `290.00` | Funcional | Positivo | Smoke + regressão | Sim · `test_consulta_viagem_por_id` |
-| CT-G02 | PE | Base vazia, consultar o ID 999 | 404 no formato de erro. A lista permanece vazia | Funcional + contrato | Negativo | Regressão | Sim · `test_consulta_inexistente_retorna_erro_padrao` (DEF-01) |
+| CT-G02 | PE | Base vazia, consultar o ID 999 | 404 no formato de erro. A lista permanece vazia | Funcional + contrato | Negativo | Regressão | Sim · `test_consulta_inexistente_retorna_erro_padrao` ([DEF-01](defeitos/DEF-01.md)) |
 
 ## Transições de estado
 
@@ -202,24 +202,24 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 
 | ID | Técnica | Estado anterior | Destino | Resposta e leitura posterior | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-S01 | TE | AGENDADA | AGENDADA | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Não |
+| CT-S01 | TE | AGENDADA | AGENDADA | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Sim · `test_transicao` |
 | CT-S02 | TE | AGENDADA | EM_TRANSITO | 200, persiste EM_TRANSITO | Funcional | Positivo | Smoke + regressão | Sim · `test_inicia_viagem_agendada` |
-| CT-S03 | TE | AGENDADA | CANCELADA | 200, persiste CANCELADA | Funcional | Positivo | Regressão | Não |
-| CT-S04 | TE | AGENDADA | ENTREGUE | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Não |
-| CT-S05 | TE | EM_TRANSITO | AGENDADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
-| CT-S06 | TE | EM_TRANSITO | EM_TRANSITO | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
-| CT-S07 | TE | EM_TRANSITO | CANCELADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
-| CT-S08 | TE | EM_TRANSITO | ENTREGUE | 200, persiste ENTREGUE | Funcional | Positivo | Regressão | Não |
-| CT-S09 | TE | CANCELADA | AGENDADA | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
-| CT-S10 | TE | CANCELADA | EM_TRANSITO | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
-| CT-S11 | TE | CANCELADA | CANCELADA | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
-| CT-S12 | TE | CANCELADA | ENTREGUE | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
-| CT-S13 | TE | ENTREGUE | AGENDADA | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
-| CT-S14 | TE | ENTREGUE | EM_TRANSITO | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
-| CT-S15 | TE | ENTREGUE | CANCELADA | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
-| CT-S16 | TE | ENTREGUE | ENTREGUE | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
-| CT-S17 | PE | AGENDADA | FINALIZADA (desconhecido) | 422, permanece AGENDADA | Contrato | Negativo | Regressão | Não |
-| CT-S18 | PE | ID 999 ausente | ENTREGUE | 404, nenhuma viagem criada | Funcional + contrato | Negativo | Regressão | Não |
+| CT-S03 | TE | AGENDADA | CANCELADA | 200, persiste CANCELADA | Funcional | Positivo | Regressão | Sim · `test_transicao` |
+| CT-S04 | TE | AGENDADA | ENTREGUE | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S05 | TE | EM_TRANSITO | AGENDADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S06 | TE | EM_TRANSITO | EM_TRANSITO | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S07 | TE | EM_TRANSITO | CANCELADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Sim · `test_transicao` ([DEF-14](defeitos/DEF-14.md)) |
+| CT-S08 | TE | EM_TRANSITO | ENTREGUE | 200, persiste ENTREGUE | Funcional | Positivo | Regressão | Sim · `test_transicao` |
+| CT-S09 | TE | CANCELADA | AGENDADA | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S10 | TE | CANCELADA | EM_TRANSITO | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S11 | TE | CANCELADA | CANCELADA | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S12 | TE | CANCELADA | ENTREGUE | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S13 | TE | ENTREGUE | AGENDADA | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S14 | TE | ENTREGUE | EM_TRANSITO | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S15 | TE | ENTREGUE | CANCELADA | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S16 | TE | ENTREGUE | ENTREGUE | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Sim · `test_transicao` |
+| CT-S17 | PE | AGENDADA | FINALIZADA (desconhecido) | 422, permanece AGENDADA | Contrato | Negativo | Regressão | Sim · `test_status_desconhecido` ([DEF-15](defeitos/DEF-15.md)) |
+| CT-S18 | PE | ID 999 ausente | ENTREGUE | 404, nenhuma viagem criada | Funcional + contrato | Negativo | Regressão | Sim · `test_altera_viagem_inexistente` ([DEF-01](defeitos/DEF-01.md)) |
 
 ## Listagem, filtros e páginas
 
@@ -237,18 +237,18 @@ Em cada resposta 200, conferir `pagina` e `tamanho` conforme a consulta (padrão
 | ID | Técnica | Base | Parâmetros | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-P01 | PE | Vazia | Sem parâmetros | 200 · [] · 0 / 0 | Funcional | Positivo | Smoke + regressão | Sim · `test_lista_vazia_com_paginacao_padrao` |
-| CT-P02 | PE | X | Sem parâmetros | 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo | Regressão | Não |
-| CT-P03 | VL | X | pagina=1&tamanho=3 | 200 · [B, C, E] · 4 / 2 | Funcional | Positivo · limite | Regressão | Não |
-| CT-P04 | VL | X | pagina=2&tamanho=3 | 200 · [A] · 4 / 2 | Funcional | Positivo · limite | Regressão | Não |
-| CT-P05 | PE | X | placa=` abc-1234 ` (RN01) | 200 · [B, E, A] · 3 / 1 | Funcional | Positivo | Regressão | Não |
-| CT-P06 | PE | X | status=AGENDADA | 200 · [C, A] · 2 / 1 | Funcional | Positivo | Regressão | Não |
-| CT-P07 | PE | X | placa=ABC1234&status=AGENDADA | 200 · [A] · 1 / 1 | Funcional | Positivo | Regressão | Não |
-| CT-P08 | VL | X | pagina=2&tamanho=2 ou pagina=1&tamanho=50 | 200 · [E, A] · 4 / 2 e 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo · limite | Regressão | Não |
-| CT-P09 | VL | X | pagina=0 ou pagina=−1 | 422 em `pagina` | Contrato | Negativo · limite | Regressão | Não |
-| CT-P10 | VL | X | tamanho=0 ou tamanho=51 | 422 em `tamanho` | Contrato | Negativo · limite | Regressão | Não |
-| CT-P11 | PE | X | status=FINALIZADA | 422 em `status` | Contrato | Negativo | Regressão | Não |
-| CT-P12 | VL | X | pagina=1&tamanho=1 | 200 · [B] · 4 / 4 | Funcional | Positivo · limite | Regressão | Não |
-| CT-P13 | PE | X | placa=DEF5678&status=ENTREGUE | 200 · [] · 0 / 0 | Funcional | Positivo | Regressão | Não |
+| CT-P02 | PE | X | Sem parâmetros | 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo | Regressão | Sim · `test_listagem` ([DEF-16](defeitos/DEF-16.md)) |
+| CT-P03 | VL | X | pagina=1&tamanho=3 | 200 · [B, C, E] · 4 / 2 | Funcional | Positivo · limite | Regressão | Sim · `test_listagem` ([DEF-16](defeitos/DEF-16.md)) |
+| CT-P04 | VL | X | pagina=2&tamanho=3 | 200 · [A] · 4 / 2 | Funcional | Positivo · limite | Regressão | Sim · `test_listagem` ([DEF-16](defeitos/DEF-16.md)) |
+| CT-P05 | PE | X | placa=` abc-1234 ` e tamanho=3 (RN01) | 200 · [B, E, A] · 3 / 1 | Funcional | Positivo | Regressão | Sim · `test_listagem` ([DEF-17](defeitos/DEF-17.md)) |
+| CT-P06 | PE | X | status=AGENDADA | 200 · [C, A] · 2 / 1 | Funcional | Positivo | Regressão | Sim · `test_listagem` ([DEF-16](defeitos/DEF-16.md)) |
+| CT-P07 | PE | X | placa=ABC1234&status=AGENDADA | 200 · [A] · 1 / 1 | Funcional | Positivo | Regressão | Sim · `test_listagem` ([DEF-16](defeitos/DEF-16.md)) |
+| CT-P08 | VL | X | pagina=2&tamanho=2 ou pagina=1&tamanho=50 | 200 · [E, A] · 4 / 2 e 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo · limite | Regressão | Sim · `test_listagem` ([DEF-16](defeitos/DEF-16.md)) |
+| CT-P09 | VL | X | pagina=0 ou pagina=−1 | 422 em `pagina` | Contrato | Negativo · limite | Regressão | Sim · `test_parametro_invalido` |
+| CT-P10 | VL | X | tamanho=0 ou tamanho=51 | 422 em `tamanho` | Contrato | Negativo · limite | Regressão | Sim · `test_parametro_invalido` |
+| CT-P11 | PE | X | status=FINALIZADA | 422 em `status` | Contrato | Negativo | Regressão | Sim · `test_parametro_invalido` |
+| CT-P12 | VL | X | pagina=1&tamanho=1 | 200 · [B] · 4 / 4 | Funcional | Positivo · limite | Regressão | Sim · `test_listagem` |
+| CT-P13 | PE | X | placa=DEF5678&status=ENTREGUE | 200 · [] · 0 / 0 | Funcional | Positivo | Regressão | Sim · `test_listagem` |
 
 ## Rotas de apoio
 
@@ -258,7 +258,7 @@ Em cada resposta 200, conferir `pagina` e `tamanho` conforme a consulta (padrão
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-H01 | PE | Consultar `GET /health` | 200, `status` igual a `ok` e `versao` preenchida como texto | Contrato | Positivo | Smoke + regressão | Sim · `test_health` |
 | CT-H02 | PE | Criar V e executar `POST /api/v1/_teste/reset` | 204 sem corpo, lista vazia e ID anterior retorna 404 | Funcional + contrato | Positivo | Smoke + regressão | Sim · `test_reset_remove_viagem` |
-| CT-H03 | PE | Executar o reset com base vazia | 204 sem corpo, nenhuma viagem criada | Funcional + contrato | Positivo | Regressão | Não |
+| CT-H03 | PE | Executar o reset com base vazia | 204 sem corpo, nenhuma viagem criada | Funcional + contrato | Positivo | Regressão | Sim · `test_reset_base_vazia` |
 
 ## Cenários dependentes de premissa
 
