@@ -18,8 +18,6 @@ Usei o ChatGPT com o agente de código Codex desde o planejamento até a elabora
 
 Trechos das mensagens originais, com a grafia preservada.
 
-> “me mostre os possíveis achados antes de escrever o documento”
-
 > “importante: tem que ter log, funções reutilizaveis e fixtures”
 
 > “acho ideal a gente ter um quadro kamban e as issues tambem com suas prioridades, outra coisa que é muito importante é a padronização dos commits.”
