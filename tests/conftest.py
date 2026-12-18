@@ -12,8 +12,6 @@ from app.main import app
 from tests.helpers.dados import DIA_BASE, dados_cotacao, dados_viagem
 from tests.helpers.viagens import criar_viagem
 
-pytest.register_assert_rewrite("tests.helpers.asserts")
-
 log = logging.getLogger(__name__)
 
 
@@ -70,7 +68,8 @@ def client(
 
     repositorio.limpar()
     try:
-        with TestClient(app) as cliente:
+        # Expor o HTTP 500 ao teste de contrato quando a API não tratar uma exceção.
+        with TestClient(app, raise_server_exceptions=False) as cliente:
             cliente.event_hooks["response"].append(registrar_resposta)
             yield cliente
     finally:
