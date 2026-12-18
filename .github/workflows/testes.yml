@@ -19,16 +19,23 @@ jobs:
         id: instalar
         run: python -m pip install -r requirements.txt
       - name: Smoke
-        run: pytest -m smoke -v --log-file=logs/smoke.log
+        run: pytest -m smoke -v --log-file=logs/smoke.log --junitxml=logs/smoke.xml
       - name: Suíte completa e cobertura de app
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
-        run: pytest -v --cov=app --cov-report=term-missing
-      - name: Publicar logs de execução
+        run: pytest -v --cov=app --cov-report=term-missing --cov-report=xml:logs/cobertura.xml --junitxml=logs/regressao.xml
+      - name: Gerar relatório de regressão
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        run: |
+          python scripts/relatorio.py
+          cat logs/relatorio.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publicar relatório e logs de execução
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: logs-testes
           path: |
+            logs/relatorio.md
+            logs/*.xml
             logs/smoke.log
             logs/testes.log
           if-no-files-found: error

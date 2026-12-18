@@ -54,7 +54,17 @@ O [catálogo](entrega/03_casos_de_teste.md) registra as seleções planejadas e 
 
 A cada push, o [workflow de testes](.github/workflows/testes.yml) executa o smoke e depois a suíte completa com cobertura. Se o smoke falhar, o workflow mantém a falha e ainda roda a suíte completa. Consulte os logs das duas etapas no GitHub Actions. Para medir cobertura e contar resultados, use apenas a segunda etapa.
 
-O artefato `logs-testes` guarda `smoke.log` e `testes.log` por sete dias, inclusive em caso de falha dos testes. A pasta local `logs/` fica fora do Git.
+Em **Actions → Testes da RotaCerta**, abra a execução e consulte o resumo do job. O [gerador do relatório](scripts/relatorio.py) separa aprovações, falhas esperadas, falhas inesperadas, erros e testes pulados. Agrupa as falhas esperadas pelo ID do defeito e consulta a severidade no [relatório correspondente](entrega/defeitos/). A cobertura mostra a fração de linhas executadas com duas casas decimais.
+
+O artefato `logs-testes` guarda `relatorio.md`, os logs e os XMLs de resultados e cobertura por sete dias. O workflow tenta publicar os arquivos mesmo quando os testes falham. Para gerar o mesmo relatório localmente, execute na raiz com o ambiente virtual ativo.
+
+```bash
+pytest -m smoke -v --log-file=logs/smoke.log --junitxml=logs/smoke.xml
+pytest -v --cov=app --cov-report=term-missing --cov-report=xml:logs/cobertura.xml --junitxml=logs/regressao.xml
+python scripts/relatorio.py
+```
+
+Abra `logs/relatorio.md`. Os links para a execução e o commit são incluídos na CI. A pasta `logs/` fica fora do Git.
 
 Uma falha esperada (`XFAIL`) deve indicar o defeito correspondente. Uma aprovação inesperada (`XPASS`) falha a execução porque o projeto usa `xfail_strict = true`.
 
