@@ -1,62 +1,85 @@
-# Testes da RotaCerta API v1.3
+# RotaCerta API v1.3 · Testes automatizados
 
-Os testes usam pytest e o TestClient do FastAPI. Execute os comandos na raiz do repositório. Não é necessário iniciar um servidor. O desafio exige Python 3.11 ou superior. A execução local e a integração contínua usam Python 3.12.
+![Python 3.11 ou superior](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![pytest 8.3.4](https://img.shields.io/badge/pytest-8.3.4-0A6E75)
+[![Testes na main](https://github.com/ArthurSchmitz07/desafio-testes-arthur-schmitz/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/ArthurSchmitz07/desafio-testes-arthur-schmitz/actions/workflows/testes.yml)
 
-## Preparação
+A suíte verifica o cálculo de frete e pedágio, o agendamento de viagens, a disponibilidade dos motoristas e as mudanças de status. Usa pytest e o TestClient do FastAPI para chamar a API em memória, sem iniciar um servidor.
 
-No Windows com PowerShell e Python 3.12, crie e ative o ambiente virtual.
+## Regressão de 18/12/2026
+
+| Casos | Execuções | Aprovadas | Falhas esperadas | Falhas inesperadas | Cobertura de linhas |
+|---:|---:|---:|---:|---:|---:|
+| 97 | 140 | 107 | 33 | 0 | 221/222 (99,55%) |
+
+A parametrização gera várias execuções por caso. As 33 falhas esperadas reproduzem [17 defeitos distintos](https://github.com/ArthurSchmitz07/desafio-testes-arthur-schmitz/issues/6#issuecomment-7855479910). **Recomendamos bloquear a versão 1.3.** A API permite carga perigosa sem confirmação do curso MOPP e duas viagens ativas para o mesmo motorista na mesma data.
+
+## Entregas
+
+| Planejamento e testes | Evidências e decisão |
+|---|---|
+| T1 · [Análise da especificação](entrega/01_analise_especificacao.md) | T5 · [Defeitos e reprodução](entrega/defeitos/) |
+| T2 · [Plano de testes](entrega/02_plano_de_testes.md) | T6 · [Revisão dos testes gerados por IA](entrega/05_revisao_testes_ia.md) |
+| T3 · [Casos e rastreabilidade](entrega/03_casos_de_teste.md) | T7 · [Integração contínua](.github/workflows/testes.yml) |
+| T4 · [Suíte automatizada](tests/) | T8 · [Relatório final](entrega/06_relatorio_final.md) e [uso de IA](entrega/07_uso_de_ia.md) |
+
+O código da API fica em [app/](app/). Os oito testes originais da banca ficam em [revisao_ia/](revisao_ia/) e podem ser executados separadamente com `pytest revisao_ia -v`.
+
+## Execução local
+
+Use Python 3.11 ou superior. Os exemplos e a CI usam 3.12. Na raiz do projeto, crie e ative o ambiente virtual.
+
+**Windows · PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Se o Python 3.12 for gerenciado pelo uv, use `uv venv --python 3.12 --seed .venv` para criar o ambiente.
+Se o uv gerencia o Python, crie o ambiente com `uv venv --python 3.12 --seed .venv` e use a mesma ativação.
 
-No Linux ou macOS, use os comandos equivalentes.
+**Linux ou macOS**
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-Com o ambiente ativo, instale as dependências e execute a suíte.
+Com o ambiente ativo, instale as dependências e rode a suíte.
 
 ```bash
 python -m pip install -r requirements.txt
 pytest
 ```
 
-## Seleção de testes
-
 | Comando | Seleção |
 |---|---|
-| `pytest -m smoke` | Fluxos essenciais |
-| `pytest -m regressao` | Regressão, incluindo smoke |
-| `pytest -m "regressao and not smoke"` | Regressão complementar |
-| `pytest -m funcional` | Comportamento e regras de negócio |
-| `pytest -m contrato` | Contrato das respostas HTTP |
-| `pytest -m "funcional and negativo"` | Operações que a API deve rejeitar |
-| `pytest -m positivo` | Operações válidas |
+| `pytest -m smoke` | 10 verificações essenciais |
+| `pytest -m regressao` | Regressão completa, incluindo smoke |
+| `pytest -m "funcional and negativo"` | Rejeições previstas pelas regras de negócio |
 | `pytest -m limite` | Valores de fronteira |
-| `pytest --cov=app --cov-report=term-missing` | Suíte completa com cobertura por arquivo e linhas não exercitadas |
+| `pytest --cov=app --cov-report=term-missing` | Cobertura por arquivo e linhas não executadas |
 
-O [catálogo](entrega/03_casos_de_teste.md) registra as seleções planejadas e a situação da automação. Use `pytest --collect-only -q` para consultar os testes implementados. Um filtro sem testes implementados retorna o código 5 do pytest. Os cenários exploratórios dependem de premissas a confirmar e ficam fora da suíte principal.
+Consulte os [marcadores](pytest.ini) para outras combinações. Os 12 cenários exploratórios ficam fora da automação.
 
-## Dados e diagnóstico
+### Como reproduzir um defeito
 
-- A fixture `client` limpa as viagens antes e depois de cada teste. Ela fixa o instante em 18/12/2026 às 15h UTC (meio-dia em Recife). Para simular outro horário, injete `fixar_relogio` e passe um `datetime` com fuso. O relógio é restaurado ao final do teste.
-- `cotacao_valida` e `viagem_valida` entregam novos dicionários com as entradas Q e V do catálogo. Para mais de uma entrada por teste, use as fábricas em [dados.py](tests/helpers/dados.py). A fixture `viagem_agendada` já cria V pela API.
-- Identifique cada cenário com `@pytest.mark.caso("CT-F03")`, substituindo o ID pelo correspondente no catálogo. Para casos parametrizados, use IDs descritivos sem dados pessoais.
-- A cada execução, `pytest` substitui `logs/testes.log`. O log inclui o ID do caso, método, rota, status HTTP e resultado. As verificações monetárias registram valores esperados e obtidos. As requisições são registradas sem corpo, cabeçalhos ou parâmetros de consulta. Para preservar uma execução separada, use `pytest -m smoke --log-file=logs/smoke.log`.
+Cada `XFAIL` identifica uma divergência conhecida. Se o teste passar, o modo estrito sinaliza `XPASS` e a suíte falha. Para ver a falha do [DEF-10](entrega/defeitos/DEF-10.md) diretamente, execute o comando abaixo.
 
-## Integração contínua
+```bash
+pytest --runxfail -q --tb=short tests/test_agendamentos.py::test_exige_mopp_em_carga_perigosa
+```
 
-A cada push, o [workflow de testes](.github/workflows/testes.yml) executa o smoke e depois a suíte completa com cobertura. Se o smoke falhar, o workflow mantém a falha e ainda roda a suíte completa. Consulte os logs das duas etapas no GitHub Actions. Para medir cobertura e contar resultados, use apenas a segunda etapa.
+Na versão 1.3, esse comando falha porque a API grava a viagem com HTTP 201 quando deveria rejeitá-la com 422.
 
-Em **Actions → Testes da RotaCerta**, abra a execução e consulte o resumo do job. O [gerador do relatório](scripts/relatorio.py) separa aprovações, falhas esperadas, falhas inesperadas, erros e testes pulados. Agrupa as falhas esperadas pelo ID do defeito e consulta a severidade no [relatório correspondente](entrega/defeitos/). A cobertura mostra a fração de linhas executadas com duas casas decimais.
+## Diagnóstico e integração contínua
 
-O artefato `logs-testes` guarda `relatorio.md`, os logs e os XMLs de resultados e cobertura por sete dias. O workflow tenta publicar os arquivos mesmo quando os testes falham. Para gerar o mesmo relatório localmente, execute na raiz com o ambiente virtual ativo.
+As [fixtures](tests/conftest.py) isolam os dados e fixam o relógio ao meio-dia de Recife em 18/12/2026. Os [helpers](tests/helpers/) criam entradas e verificam respostas. Cada execução substitui `logs/testes.log`, que registra caso, rota, status HTTP e resultado.
+
+A cada push, o [GitHub Actions](https://github.com/ArthurSchmitz07/desafio-testes-arthur-schmitz/actions/workflows/testes.yml) executa o smoke e a regressão. O resumo mostra as métricas e os defeitos por severidade. O artefato `logs-testes` guarda o relatório, os logs e os XMLs por sete dias.
+
+<details>
+<summary>Gerar o relatório da CI localmente</summary>
 
 ```bash
 pytest -m smoke -v --log-file=logs/smoke.log --junitxml=logs/smoke.xml
@@ -64,10 +87,8 @@ pytest -v --cov=app --cov-report=term-missing --cov-report=xml:logs/cobertura.xm
 python scripts/relatorio.py
 ```
 
-Abra `logs/relatorio.md`. Os links para a execução e o commit são incluídos na CI. A pasta `logs/` fica fora do Git.
+Abra `logs/relatorio.md`. O [gerador](scripts/relatorio.py) usa a regressão para calcular os totais, sem somar o smoke duas vezes.
 
-Uma falha esperada (`XFAIL`) deve indicar o defeito correspondente. Uma aprovação inesperada (`XPASS`) falha a execução porque o projeto usa `xfail_strict = true`.
+</details>
 
-## Referências
-
-[Especificação](docs/ESPECIFICACAO.md) · [Análise](entrega/01_analise_especificacao.md) · [Plano de testes](entrega/02_plano_de_testes.md) · [Instruções](INSTRUCOES.md) · [Regras](REGRAS.md)
+[Especificação](docs/ESPECIFICACAO.md) · [Instruções](INSTRUCOES.md) · [Regras](REGRAS.md)
