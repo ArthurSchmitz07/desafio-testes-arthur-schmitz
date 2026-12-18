@@ -3,6 +3,7 @@
 import pytest
 
 from tests.helpers.asserts import validar_erro, validar_valores
+from tests.helpers.cotacoes import cotar, verificar_rejeicao
 from tests.helpers.dados import dados_cotacao
 from tests.helpers.viagens import (
     VIAGENS,
@@ -37,16 +38,9 @@ def test_cotacao_truck_sem_adicionais(client, cotacao_valida):
         "peso_carga_kg": 8000,
         "pracas_pedagio": 2,
     }
-    r = client.post("/api/v1/cotacoes", json=dados)
-    assert r.status_code == 200
-    corpo = r.json()
-    assert corpo["tipo_veiculo"] == "TRUCK"
-    assert corpo["distancia_km"] == 100
-    assert corpo["carga_perigosa"] is False
-    assert corpo["pracas_pedagio"] == 2
+    corpo = cotar(client, dados)
     # RN06: 3,50 x 100 + 180,00 = 530,00 | RN07: 7,40 x 3 eixos x 2 praças = 44,40
     validar_valores(corpo, frete="530.00", pedagio="44.40", total="574.40")
-    verificar_viagens(client, [])
 
 
 @pytest.mark.caso("CT-L01")
@@ -56,9 +50,7 @@ def test_cotacao_truck_sem_adicionais(client, cotacao_valida):
 def test_tipo_de_veiculo_inexistente(client):
     """CT-L01 · RF01 e RN04."""
     dados = dados_cotacao(tipo_veiculo="MOTO", distancia_km=10, peso_carga_kg=50)
-    r = client.post("/api/v1/cotacoes", json=dados)
-    validar_erro(r, 422, "tipo_veiculo")
-    verificar_viagens(client, [])
+    verificar_rejeicao(client, dados, "tipo_veiculo")
 
 
 @pytest.mark.caso("CT-M03")
