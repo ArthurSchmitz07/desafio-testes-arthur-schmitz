@@ -1,9 +1,54 @@
-# Desafio de Engenharia de Testes — RotaCerta API
+# Testes da RotaCerta API v1.3
 
-Comece por aqui:
+Os testes usam pytest e o TestClient do FastAPI. Execute os comandos na raiz do repositório. Não é necessário iniciar um servidor. O desafio exige Python 3.11 ou superior. A execução local e a integração contínua usam Python 3.12.
 
-1. **REGRAS.md**: regras do desafio
-2. **INSTRUCOES.md**: tarefas, critérios de avaliação e forma de entrega
-3. **docs/ESPECIFICACAO.md**: requisitos do sistema sob teste
+## Preparação
 
-> Tarefa T7: substitua o conteúdo deste arquivo pelas instruções de como executar a sua suíte de testes.
+No Windows com PowerShell e Python 3.12, crie e ative o ambiente virtual.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Se o Python 3.12 for gerenciado pelo uv, use `uv venv --python 3.12 --seed .venv` para criar o ambiente.
+
+No Linux ou macOS, use os comandos equivalentes.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+Com o ambiente ativo, instale as dependências e execute a suíte.
+
+```bash
+python -m pip install -r requirements.txt
+pytest
+```
+
+## Seleção de testes
+
+| Comando | Seleção |
+|---|---|
+| `pytest -m smoke` | Fluxos essenciais |
+| `pytest -m regressao` | Regressão, incluindo smoke |
+| `pytest -m "regressao and not smoke"` | Regressão complementar |
+| `pytest -m funcional` | Comportamento e regras de negócio |
+| `pytest -m contrato` | Contrato das respostas HTTP |
+| `pytest -m "funcional and negativo"` | Operações que a API deve rejeitar |
+| `pytest -m positivo` | Operações válidas |
+| `pytest -m limite` | Valores de fronteira |
+| `pytest --cov=app --cov-report=term-missing` | Suíte completa com cobertura por arquivo e linhas não exercitadas |
+
+O [catálogo](entrega/03_casos_de_teste.md) registra as seleções planejadas e a situação da automação. Use `pytest --collect-only -q` para consultar os testes implementados. Um filtro sem testes implementados retorna o código 5 do pytest. Os cenários exploratórios dependem de premissas a confirmar e ficam fora da suíte principal.
+
+## Integração contínua
+
+A cada push, o [workflow de testes](.github/workflows/testes.yml) executa o smoke e depois a suíte completa com cobertura. Se o smoke falhar, o workflow mantém a falha e ainda roda a suíte completa. Consulte os logs das duas etapas no GitHub Actions. Para medir cobertura e contar resultados, use apenas a segunda etapa.
+
+Uma falha esperada (`XFAIL`) deve indicar o defeito correspondente. Uma aprovação inesperada (`XPASS`) falha a execução porque o projeto usa `xfail_strict = true`.
+
+## Referências
+
+[Especificação](docs/ESPECIFICACAO.md) · [Análise](entrega/01_analise_especificacao.md) · [Plano de testes](entrega/02_plano_de_testes.md) · [Instruções](INSTRUCOES.md) · [Regras](REGRAS.md)
