@@ -1,13 +1,24 @@
-"""Testes de exemplo. Servem como ponto de partida; amplie ou substitua à vontade."""
+"""Exemplos fornecidos, classificados conforme o catálogo de casos."""
+
+import pytest
 
 
+pytestmark = [pytest.mark.smoke, pytest.mark.regressao]
+
+
+@pytest.mark.contrato
+@pytest.mark.positivo
 def test_health(client):
+    """CT-H01 · RF06."""
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json()["status"] == "ok"
 
 
+@pytest.mark.funcional
+@pytest.mark.positivo
 def test_cotacao_truck_sem_adicionais(client):
+    """CT-F03 · RF01, RN04, RN06 e RN07."""
     r = client.post("/api/v1/cotacoes", json={
         "tipo_veiculo": "TRUCK",
         "distancia_km": 100,
@@ -16,13 +27,17 @@ def test_cotacao_truck_sem_adicionais(client):
     })
     assert r.status_code == 200
     corpo = r.json()
-    # RN05: 3,50 x 100 + 180,00 = 530,00 | RN07: 7,40 x 3 eixos x 2 praças = 44,40
+    # RN06: 3,50 x 100 + 180,00 = 530,00 | RN07: 7,40 x 3 eixos x 2 praças = 44,40
     assert corpo["frete_minimo"] == "530.00"
     assert corpo["pedagio"] == "44.40"
     assert corpo["valor_total"] == "574.40"
 
 
+@pytest.mark.funcional
+@pytest.mark.contrato
+@pytest.mark.negativo
 def test_tipo_de_veiculo_inexistente(client):
+    """CT-L01 · RF01 e RN04."""
     r = client.post("/api/v1/cotacoes", json={
         "tipo_veiculo": "MOTO",
         "distancia_km": 10,
