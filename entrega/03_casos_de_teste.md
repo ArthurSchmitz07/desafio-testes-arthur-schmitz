@@ -82,7 +82,7 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 - **CT-F10.** (3,50 × 1.000,3 + 180) × 0,90 = 3.312,945. O meio centavo eleva o frete para R$ 3.312,95.
 - **CT-F12 e CT-F13.** 4,90 × 1.200,3 × 1,20 + 260 = 7.317,764. Com o desconto, 6.585,9876 vira R$ 6.585,99. Arredondar antes do desconto daria R$ 6.585,98. As três praças para cinco eixos custam R$ 111,00. Assim, cotação e viagem devem totalizar R$ 6.696,99.
 
-Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobertura identificada abaixo. “Parcial” aponta as verificações ainda ausentes no exemplo. “Não” indica que o caso ainda não tem teste automatizado.
+“Sim” identifica o teste automatizado. “Não” indica implementação pendente. Os dez testes de smoke estão em [test_smoke.py](../tests/test_smoke.py). O caso de regressão CT-G02 está em [test_consultas.py](../tests/test_consultas.py).
 
 ## Frete e pedágio
 
@@ -92,7 +92,7 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-F01 | PE | VUC, 100 km, 2 praças | 200 · 290.00 / 29.60 / 319.60 | Funcional | Positivo | Regressão | Não |
 | CT-F02 | PE | TOCO, 100 km, 2 praças | 200 · 400.00 / 29.60 / 429.60 | Funcional | Positivo | Regressão | Não |
-| CT-F03 | PE | TRUCK, 100 km, 8.000 kg, 2 praças | 200 · 530.00 / 44.40 / 574.40 | Funcional | Positivo | Smoke + regressão | Parcial · `test_cotacao_truck_sem_adicionais` |
+| CT-F03 | PE | TRUCK, 100 km, 8.000 kg, 2 praças | 200 · 530.00 / 44.40 / 574.40 | Funcional | Positivo | Smoke + regressão | Sim · `test_cotacao_truck_sem_adicionais` |
 | CT-F04 | PE | CARRETA, 100 km, 2 praças | 200 · 750.00 / 74.00 / 824.00 | Funcional | Positivo | Regressão | Não |
 | CT-F05 | PE | BITREM, 100 km, 2 praças | 200 · 960.00 / 103.60 / 1063.60 | Funcional | Positivo | Regressão | Não |
 | CT-F06 | PE | Q sem os opcionais | 200 · 290.00 / 0.00 / 290.00, `carga_perigosa=false` e `pracas_pedagio=0` | Funcional + contrato | Positivo | Regressão | Não |
@@ -111,7 +111,7 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 
 | ID | Técnica | Regra | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-L01 | PE | RN04 | MOTO, 10 km, 50 kg | 422 em `tipo_veiculo` | Funcional + contrato | Negativo | Smoke + regressão | Parcial · `test_tipo_de_veiculo_inexistente` |
+| CT-L01 | PE | RN04 | MOTO, 10 km, 50 kg | 422 em `tipo_veiculo` | Funcional + contrato | Negativo | Smoke + regressão | Sim · `test_tipo_de_veiculo_inexistente` |
 | CT-L02 | VL | RN04 | Peso −1 ou 0 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Não |
 | CT-L03 | VL | RN04 | VUC, 1 kg | 200, frete e total `290.00` | Funcional | Positivo · limite | Regressão | Não |
 | CT-L04 | VL | RN04 | Cada veículo com M−1 e M kg | 200. Frete e total iguais, na ordem dos veículos acima. Valores de `290.00`, `400.00`, `530.00`, `750.00` e `960.00` | Funcional | Positivo · limite | Regressão | Não |
@@ -167,9 +167,9 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-M01 | TD | Não | Verdadeiro | 201, total `290.00` | Funcional | Positivo | Regressão | Não |
 | CT-M02 | TD | Não | Falso | 201, total `290.00` | Funcional | Positivo | Regressão | Não |
-| CT-M03 | TD | Não | Omitido | 201, total `290.00` | Funcional | Positivo | Smoke + regressão | Não |
+| CT-M03 | TD | Não | Omitido | 201, total `290.00` | Funcional | Positivo | Smoke + regressão | Sim · `test_agenda_carga_comum_sem_informar_mopp` |
 | CT-M04 | TD | Sim | Verdadeiro | 201, total `332.00` (210 × 1,20 + 80) | Funcional | Positivo | Regressão | Não |
-| CT-M05 | TD | Sim | Falso | 422 por falta de habilitação, lista vazia | Funcional | Negativo | Smoke + regressão | Não |
+| CT-M05 | TD | Sim | Falso | 422 por falta de habilitação, lista vazia | Funcional | Negativo | Smoke + regressão | Sim · `test_rejeita_carga_perigosa_com_mopp_falso` |
 | CT-M06 | TD | Sim | Omitido | 422 pelo padrão falso, lista vazia | Funcional | Negativo | Regressão | Não |
 
 ## Decisão sobre disponibilidade
@@ -178,7 +178,7 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 
 | ID | Técnica | Estado anterior | CPF | Data | Segunda viagem | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-C01 | TD | AGENDADA | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Smoke + regressão | Não |
+| CT-C01 | TD | AGENDADA | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Smoke + regressão | Sim · `test_bloqueia_segunda_reserva_do_mesmo_cpf` |
 | CT-C02 | TD | EM_TRANSITO | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Regressão | Não |
 | CT-C03 | TD | ENTREGUE | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
 | CT-C04 | TD | CANCELADA | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
@@ -193,8 +193,8 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 
 | ID | Técnica | Preparação e ação | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-G01 | PE | Criar V, guardar a resposta e consultar o ID recebido | 200 com os dados gravados de V, inclusive ID, `criada_em`, estado e total `290.00` | Funcional | Positivo | Smoke + regressão | Não |
-| CT-G02 | PE | Base vazia, consultar o ID 999 | 404 no formato de erro. A lista permanece vazia | Funcional + contrato | Negativo | Regressão | Não |
+| CT-G01 | PE | Criar V, guardar a resposta e consultar o ID recebido | 200 com os dados gravados de V, inclusive ID, `criada_em`, estado e total `290.00` | Funcional | Positivo | Smoke + regressão | Sim · `test_consulta_viagem_por_id` |
+| CT-G02 | PE | Base vazia, consultar o ID 999 | 404 no formato de erro. A lista permanece vazia | Funcional + contrato | Negativo | Regressão | Sim · `test_consulta_inexistente_retorna_erro_padrao` (DEF-01) |
 
 ## Transições de estado
 
@@ -203,7 +203,7 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 | ID | Técnica | Estado anterior | Destino | Resposta e leitura posterior | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-S01 | TE | AGENDADA | AGENDADA | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Não |
-| CT-S02 | TE | AGENDADA | EM_TRANSITO | 200, persiste EM_TRANSITO | Funcional | Positivo | Smoke + regressão | Não |
+| CT-S02 | TE | AGENDADA | EM_TRANSITO | 200, persiste EM_TRANSITO | Funcional | Positivo | Smoke + regressão | Sim · `test_inicia_viagem_agendada` |
 | CT-S03 | TE | AGENDADA | CANCELADA | 200, persiste CANCELADA | Funcional | Positivo | Regressão | Não |
 | CT-S04 | TE | AGENDADA | ENTREGUE | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Não |
 | CT-S05 | TE | EM_TRANSITO | AGENDADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
@@ -236,7 +236,7 @@ Em cada resposta 200, conferir `pagina` e `tamanho` conforme a consulta (padrão
 
 | ID | Técnica | Base | Parâmetros | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-P01 | PE | Vazia | Sem parâmetros | 200 · [] · 0 / 0 | Funcional | Positivo | Smoke + regressão | Não |
+| CT-P01 | PE | Vazia | Sem parâmetros | 200 · [] · 0 / 0 | Funcional | Positivo | Smoke + regressão | Sim · `test_lista_vazia_com_paginacao_padrao` |
 | CT-P02 | PE | X | Sem parâmetros | 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo | Regressão | Não |
 | CT-P03 | VL | X | pagina=1&tamanho=3 | 200 · [B, C, E] · 4 / 2 | Funcional | Positivo · limite | Regressão | Não |
 | CT-P04 | VL | X | pagina=2&tamanho=3 | 200 · [A] · 4 / 2 | Funcional | Positivo · limite | Regressão | Não |
@@ -256,8 +256,8 @@ Em cada resposta 200, conferir `pagina` e `tamanho` conforme a consulta (padrão
 
 | ID | Técnica | Preparação e ação | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-H01 | PE | Consultar `GET /health` | 200, `status` igual a `ok` e `versao` preenchida como texto | Contrato | Positivo | Smoke + regressão | Parcial · `test_health` |
-| CT-H02 | PE | Criar V e executar `POST /api/v1/_teste/reset` | 204 sem corpo, lista vazia e ID anterior retorna 404 | Funcional + contrato | Positivo | Smoke + regressão | Não |
+| CT-H01 | PE | Consultar `GET /health` | 200, `status` igual a `ok` e `versao` preenchida como texto | Contrato | Positivo | Smoke + regressão | Sim · `test_health` |
+| CT-H02 | PE | Criar V e executar `POST /api/v1/_teste/reset` | 204 sem corpo, lista vazia e ID anterior retorna 404 | Funcional + contrato | Positivo | Smoke + regressão | Sim · `test_reset_remove_viagem` |
 | CT-H03 | PE | Executar o reset com base vazia | 204 sem corpo, nenhuma viagem criada | Funcional + contrato | Positivo | Regressão | Não |
 
 ## Cenários dependentes de premissa
@@ -279,4 +279,4 @@ Em cada resposta 200, conferir `pagina` e `tamanho` conforme a consulta (padrão
 | CT-CRIACAO-01 | AMB-09 | RF02, RF03 | PE | À 01:00Z de 19/12/2026, criar V e consultar seu ID | 201, depois 200. Ambos os instantes equivalem a `2026-12-18T22:00:00-03:00` | Contrato | Positivo | Exploratório | Não |
 | CT-ERROS-01 | AMB-10 | RF01, RN04, RN05 | PE | Cotar Q com MOTO, 0,5 km e peso ausente | 422 com `tipo_veiculo`, `distancia_km` e `peso_carga_kg` | Funcional + contrato | Negativo | Exploratório | Não |
 
-Nos exemplos adaptados, CT-F03 verifica os valores monetários, CT-L01 confere o formato do erro e o campo inválido, e CT-H01 verifica o estado de saúde. Faltam os demais campos da cotação, a confirmação de que as duas cotações não alteram viagens e a versão da API. As variações de um mesmo ID devem ser consideradas separadamente na execução.
+CT-H02 confirma que o reset remove a viagem e a consulta passa a retornar 404. CT-G02 verifica separadamente o corpo desse erro, para que a falha de contrato [DEF-01](defeitos/DEF-01.md) não esconda uma eventual falha na limpeza da base.
