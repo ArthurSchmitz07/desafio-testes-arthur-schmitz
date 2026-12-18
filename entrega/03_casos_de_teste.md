@@ -10,6 +10,20 @@ Uma cotação calcula valores sem gravar viagens. O agendamento associa veículo
 
 Os 97 casos dos grupos F a H seguem as regras da especificação. Os 12 cenários da análise de requisitos estão separados no fim porque dependem de interpretações a confirmar. Os casos descrevem expectativas de projeto. A coluna **Automação** indica a existência de um teste correspondente, não o resultado da execução.
 
+## Seleção dos casos
+
+| Grupo | IDs | Objetivo |
+|---|---:|---|
+| Smoke e regressão | 10 | Verificar os fluxos essenciais e duas rejeições de agendamento com impacto operacional |
+| Somente regressão | 87 | Aprofundar regras, limites, variações e transições |
+| Exploratório | 12 | Investigar premissas em aberto fora da integração contínua |
+
+**Smoke.** CT-H01 e CT-H02 verificam saúde e limpeza. CT-F03 e CT-L01 cobrem cotação e veículo inválido. CT-M03, CT-M05 e CT-C01 verificam reserva válida, habilitação e conflito de motorista. CT-G01, CT-P01 e CT-S02 cobrem consulta, listagem e início da viagem.
+
+**Tipo** indica o foco em regra de negócio (funcional), no formato e código da resposta (contrato) ou nos dois. **Perfil** distingue aceitação, rejeição e valores de fronteira. Quando um ID reúne entradas válidas e inválidas, classificar cada variação na automação de acordo com o resultado esperado.
+
+**Suíte** indica a seleção planejada. Só os casos com teste implementado podem ser executados pelo pytest. Todo smoke pertence também à regressão. Os marcadores e comandos estão no [README](../README.md).
+
 ## Matriz de rastreabilidade
 
 O intervalo CT-F01–F05 inclui todos os IDs de CT-F01 a CT-F05. Cada linha aponta para os casos principais da regra. Os IDs abreviados no texto usam o mesmo prefixo CT-. As tabelas de casos detalham também os cruzamentos entre regras. As prioridades seguem os riscos R1 a R7 do plano.
@@ -74,138 +88,138 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 
 **R1 · Crítica.** RF01, RN04, RN06 e RN07. Cotar Q com as alterações da linha. Em F13, agendar V (RF02). Em F14, guardar os dados de uma viagem antes de cotar. Onde as praças forem omitidas, esperar o padrão zero.
 
-| ID | Técnica | Entrada | HTTP · frete / pedágio / total | Automação |
-| --- | --- | --- | --- | --- |
-| CT-F01 | PE | VUC, 100 km, 2 praças | 200 · 290.00 / 29.60 / 319.60 | Não |
-| CT-F02 | PE | TOCO, 100 km, 2 praças | 200 · 400.00 / 29.60 / 429.60 | Não |
-| CT-F03 | PE | TRUCK, 100 km, 8.000 kg, 2 praças | 200 · 530.00 / 44.40 / 574.40 | Parcial · `test_cotacao_truck_sem_adicionais` |
-| CT-F04 | PE | CARRETA, 100 km, 2 praças | 200 · 750.00 / 74.00 / 824.00 | Não |
-| CT-F05 | PE | BITREM, 100 km, 2 praças | 200 · 960.00 / 103.60 / 1063.60 | Não |
-| CT-F06 | PE | Q sem os opcionais | 200 · 290.00 / 0.00 / 290.00, `carga_perigosa=false` e `pracas_pedagio=0` | Não |
-| CT-F07 | VL | VUC, 999,9 km | 200 · 2179.79 / 0.00 / 2179.79 | Não |
-| CT-F08 | VL | VUC, 1.000 km | 200 · 1962.00 / 0.00 / 1962.00 | Não |
-| CT-F09 | VL | VUC, 1.000,1 km | 200 · 1962.19 / 0.00 / 1962.19 | Não |
-| CT-F10 | VL | TRUCK, 1.000,3 km, empate no meio centavo | 200 · 3312.95 / 0.00 / 3312.95 | Não |
-| CT-F11 | PE | CARRETA, 100 km, carga perigosa, sem praças | 200 · 848.00 / 0.00 / 848.00 | Não |
-| CT-F12 | PE | CARRETA, 1.200,3 km, perigosa, 3 praças | 200 · 6585.99 / 111.00 / 6696.99 | Não |
-| CT-F13 | PE | Agendar V com os dados de F12 e MOPP verdadeiro | 201 · 6585.99 / 111.00 / 6696.99, inclusive na leitura | Não |
-| CT-F14 | PE | Com V cadastrada, cotar Q e consultar a base | 200 · 290.00 / 0.00 / 290.00. Apenas V permanece, sem alterações | Não |
+| ID | Técnica | Entrada | HTTP · frete / pedágio / total | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-F01 | PE | VUC, 100 km, 2 praças | 200 · 290.00 / 29.60 / 319.60 | Funcional | Positivo | Regressão | Não |
+| CT-F02 | PE | TOCO, 100 km, 2 praças | 200 · 400.00 / 29.60 / 429.60 | Funcional | Positivo | Regressão | Não |
+| CT-F03 | PE | TRUCK, 100 km, 8.000 kg, 2 praças | 200 · 530.00 / 44.40 / 574.40 | Funcional | Positivo | Smoke + regressão | Parcial · `test_cotacao_truck_sem_adicionais` |
+| CT-F04 | PE | CARRETA, 100 km, 2 praças | 200 · 750.00 / 74.00 / 824.00 | Funcional | Positivo | Regressão | Não |
+| CT-F05 | PE | BITREM, 100 km, 2 praças | 200 · 960.00 / 103.60 / 1063.60 | Funcional | Positivo | Regressão | Não |
+| CT-F06 | PE | Q sem os opcionais | 200 · 290.00 / 0.00 / 290.00, `carga_perigosa=false` e `pracas_pedagio=0` | Funcional + contrato | Positivo | Regressão | Não |
+| CT-F07 | VL | VUC, 999,9 km | 200 · 2179.79 / 0.00 / 2179.79 | Funcional | Positivo · limite | Regressão | Não |
+| CT-F08 | VL | VUC, 1.000 km | 200 · 1962.00 / 0.00 / 1962.00 | Funcional | Positivo · limite | Regressão | Não |
+| CT-F09 | VL | VUC, 1.000,1 km | 200 · 1962.19 / 0.00 / 1962.19 | Funcional | Positivo · limite | Regressão | Não |
+| CT-F10 | VL | TRUCK, 1.000,3 km, empate no meio centavo | 200 · 3312.95 / 0.00 / 3312.95 | Funcional | Positivo · limite | Regressão | Não |
+| CT-F11 | PE | CARRETA, 100 km, carga perigosa, sem praças | 200 · 848.00 / 0.00 / 848.00 | Funcional | Positivo | Regressão | Não |
+| CT-F12 | PE | CARRETA, 1.200,3 km, perigosa, 3 praças | 200 · 6585.99 / 111.00 / 6696.99 | Funcional | Positivo | Regressão | Não |
+| CT-F13 | PE | Agendar V com os dados de F12 e MOPP verdadeiro | 201 · 6585.99 / 111.00 / 6696.99, inclusive na leitura | Funcional | Positivo | Regressão | Não |
+| CT-F14 | PE | Com V cadastrada, cotar Q e consultar a base | 200 · 290.00 / 0.00 / 290.00. Apenas V permanece, sem alterações | Funcional | Positivo | Regressão | Não |
 
 ## Limites de entrada
 
 **R1 e R2 · Crítica e alta.** RF01. Cotar Q com as substituições abaixo. Para RN04, usar cada veículo com sua capacidade M em kg. VUC 3.000, TOCO 6.000, TRUCK 14.000, CARRETA 33.000 e BITREM 45.000.
 
-| ID | Técnica | Regra | Entrada | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- | --- |
-| CT-L01 | PE | RN04 | MOTO, 10 km, 50 kg | 422 em `tipo_veiculo` | Parcial · `test_tipo_de_veiculo_inexistente` |
-| CT-L02 | VL | RN04 | Peso −1 ou 0 kg | 422 em `peso_carga_kg` | Não |
-| CT-L03 | VL | RN04 | VUC, 1 kg | 200, frete e total `290.00` | Não |
-| CT-L04 | VL | RN04 | Cada veículo com M−1 e M kg | 200. Frete e total iguais, na ordem dos veículos acima. Valores de `290.00`, `400.00`, `530.00`, `750.00` e `960.00` | Não |
-| CT-L05 | VL | RN04 | Cada veículo com M+1 kg | 422 em `peso_carga_kg` para os cinco tipos | Não |
-| CT-L06 | VL | RN05 | Distância 1 e 3.000 km | 200, frete e total `82.10` e `5742.00`, respectivamente | Não |
-| CT-L07 | VL | RN05 | Distância 0,9 ou 3.000,1 km | 422 em `distancia_km` | Não |
-| CT-L08 | PE | RN05 | Distância 12,34 km | 422 em `distancia_km` | Não |
-| CT-L09 | VL | RN07 | 0 e 50 praças explícitas | 200, frete `290.00`. Pedágios `0.00` e `740.00`, totais `290.00` e `1030.00` | Não |
-| CT-L10 | VL | RF01 | −1 ou 51 praças | 422 em `pracas_pedagio` | Não |
-| CT-L11 | PE | RF01 | Omitir, um por vez, tipo, peso e distância | 422 em `tipo_veiculo`, `peso_carga_kg` ou `distancia_km`, conforme a omissão | Não |
-| CT-L12 | PE | RF01 | Peso como lista vazia ou como 1,5 kg | 422 em `peso_carga_kg` | Não |
-| CT-L13 | PE | RN04, RN05 | Peso 0, distância 0 e 51 praças juntos | 422 com `peso_carga_kg`, `distancia_km` e `pracas_pedagio` | Não |
+| ID | Técnica | Regra | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-L01 | PE | RN04 | MOTO, 10 km, 50 kg | 422 em `tipo_veiculo` | Funcional + contrato | Negativo | Smoke + regressão | Parcial · `test_tipo_de_veiculo_inexistente` |
+| CT-L02 | VL | RN04 | Peso −1 ou 0 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Não |
+| CT-L03 | VL | RN04 | VUC, 1 kg | 200, frete e total `290.00` | Funcional | Positivo · limite | Regressão | Não |
+| CT-L04 | VL | RN04 | Cada veículo com M−1 e M kg | 200. Frete e total iguais, na ordem dos veículos acima. Valores de `290.00`, `400.00`, `530.00`, `750.00` e `960.00` | Funcional | Positivo · limite | Regressão | Não |
+| CT-L05 | VL | RN04 | Cada veículo com M+1 kg | 422 em `peso_carga_kg` para os cinco tipos | Funcional | Negativo · limite | Regressão | Não |
+| CT-L06 | VL | RN05 | Distância 1 e 3.000 km | 200, frete e total `82.10` e `5742.00`, respectivamente | Funcional | Positivo · limite | Regressão | Não |
+| CT-L07 | VL | RN05 | Distância 0,9 ou 3.000,1 km | 422 em `distancia_km` | Funcional | Negativo · limite | Regressão | Não |
+| CT-L08 | PE | RN05 | Distância 12,34 km | 422 em `distancia_km` | Funcional | Negativo | Regressão | Não |
+| CT-L09 | VL | RN07 | 0 e 50 praças explícitas | 200, frete `290.00`. Pedágios `0.00` e `740.00`, totais `290.00` e `1030.00` | Funcional | Positivo · limite | Regressão | Não |
+| CT-L10 | VL | RF01 | −1 ou 51 praças | 422 em `pracas_pedagio` | Funcional | Negativo · limite | Regressão | Não |
+| CT-L11 | PE | RF01 | Omitir, um por vez, tipo, peso e distância | 422 em `tipo_veiculo`, `peso_carga_kg` ou `distancia_km`, conforme a omissão | Contrato | Negativo | Regressão | Não |
+| CT-L12 | PE | RF01 | Peso como lista vazia ou como 1,5 kg | 422 em `peso_carga_kg` | Contrato | Negativo | Regressão | Não |
+| CT-L13 | PE | RN04, RN05 | Peso 0, distância 0 e 51 praças juntos | 422 com `peso_carga_kg`, `distancia_km` e `pracas_pedagio` | Funcional + contrato | Negativo | Regressão | Não |
 
 ## Cadastro da viagem
 
 **R2 e R5 · Alta.** RF02. Agendar V. Nas variações de nome, contar os caracteres desconsiderando espaços nas pontas.
 
-| ID | Técnica | Regra | Entrada | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- | --- |
-| CT-A01 | PE | RN01, RN02 | Variar um campo por vez em V. Placa `ABC-1234`, placa ` abc-1234 ` ou CPF `386.520.147-44` | 201, `ABC1234` e `38652014744` no retorno e na consulta | Não |
-| CT-A02 | PE | RN01 | Placa Mercosul `QWE4R56` ou `qwe4r56` | 201, placa `QWE4R56` | Não |
-| CT-A03 | PE | RN01 | Placa `AB12345`, `ABC1D2` ou vazia | 422 em `placa` | Não |
-| CT-A04 | PE | RN02 | CPF `41023781204` com primeiro verificador zero | 201, preservar os 11 dígitos | Não |
-| CT-A05 | PE | RN02 | CPF `38652014754` ou `38652014745` | 422 em `motorista_cpf` para cada dígito verificador alterado | Não |
-| CT-A06 | PE | RN02 | CPF `11111111111` ou `00000000000` | 422 em `motorista_cpf` | Não |
-| CT-A07 | VL | RN02 | CPF `3865201474` ou `386520147440` | 422 em `motorista_cpf` | Não |
-| CT-A08 | VL | RN03 | Nome ` L ` ou 100 letras A entre espaços | 201 para os comprimentos 1 e 100 | Não |
-| CT-A09 | VL | RN03 | Nome vazio, só espaços ou 101 letras A | 422 em `motorista_nome` | Não |
-| CT-A10 | PE | RN03 | Origem vazia | 422 em `origem` | Não |
-| CT-A11 | PE | RN03 | Destino vazio | 422 em `destino` | Não |
-| CT-A12 | PE | RN03 | Recife → Recife ou Recife → RECIFE | 422 pela igualdade das localidades | Não |
-| CT-A13 | PE | RF02 | Omitir, um por vez, placa, nome, CPF, origem, destino e partida | 422 com o nome do campo omitido em cada tentativa | Não |
-| CT-A14 | VL | RN04 | VUC com 3.001 kg | 422 em `peso_carga_kg` | Não |
+| ID | Técnica | Regra | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-A01 | PE | RN01, RN02 | Variar um campo por vez em V. Placa `ABC-1234`, placa ` abc-1234 ` ou CPF `386.520.147-44` | 201, `ABC1234` e `38652014744` no retorno e na consulta | Funcional | Positivo | Regressão | Não |
+| CT-A02 | PE | RN01 | Placa Mercosul `QWE4R56` ou `qwe4r56` | 201, placa `QWE4R56` | Funcional | Positivo | Regressão | Não |
+| CT-A03 | PE | RN01 | Placa `AB12345`, `ABC1D2` ou vazia | 422 em `placa` | Funcional | Negativo | Regressão | Não |
+| CT-A04 | PE | RN02 | CPF `41023781204` com primeiro verificador zero | 201, preservar os 11 dígitos | Funcional | Positivo | Regressão | Não |
+| CT-A05 | PE | RN02 | CPF `38652014754` ou `38652014745` | 422 em `motorista_cpf` para cada dígito verificador alterado | Funcional | Negativo | Regressão | Não |
+| CT-A06 | PE | RN02 | CPF `11111111111` ou `00000000000` | 422 em `motorista_cpf` | Funcional | Negativo | Regressão | Não |
+| CT-A07 | VL | RN02 | CPF `3865201474` ou `386520147440` | 422 em `motorista_cpf` | Funcional | Negativo · limite | Regressão | Não |
+| CT-A08 | VL | RN03 | Nome ` L ` ou 100 letras A entre espaços | 201 para os comprimentos 1 e 100 | Funcional | Positivo · limite | Regressão | Não |
+| CT-A09 | VL | RN03 | Nome vazio, só espaços ou 101 letras A | 422 em `motorista_nome` | Funcional | Negativo · limite | Regressão | Não |
+| CT-A10 | PE | RN03 | Origem vazia | 422 em `origem` | Funcional | Negativo | Regressão | Não |
+| CT-A11 | PE | RN03 | Destino vazio | 422 em `destino` | Funcional | Negativo | Regressão | Não |
+| CT-A12 | PE | RN03 | Recife → Recife ou Recife → RECIFE | 422 pela igualdade das localidades | Funcional | Negativo | Regressão | Não |
+| CT-A13 | PE | RF02 | Omitir, um por vez, placa, nome, CPF, origem, destino e partida | 422 com o nome do campo omitido em cada tentativa | Contrato | Negativo | Regressão | Não |
+| CT-A14 | VL | RN04 | VUC com 3.001 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Não |
 
 ## Partida e fuso horário
 
 **R5 · Alta.** RF02 e RN08. Agendar V, substituindo a data de partida. Usar o formato AAAA-MM-DD.
 
-| ID | Técnica | Entrada | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- |
-| CT-D01 | VL | D (2026-12-18) | 201, partida em D | Não |
-| CT-D02 | VL | D+90 (2027-03-18) | 201, partida em D+90 | Não |
-| CT-D03 | VL | D−1 (2026-12-17) | 422 em `data_partida` | Não |
-| CT-D04 | VL | D+91 (2027-03-19) | 422 em `data_partida` | Não |
-| CT-D05 | VL | Fixar 19/12 às 02:59:59Z e depois às 03:00:00Z em execuções separadas. Partida em 2026-12-18 nas duas | 201 às 23:59:59 de Recife. Um segundo depois, 422 em `data_partida`, pois já é dia 19 | Não |
-| CT-D06 | PE | Data inexistente `2027-02-29` ou formato `19/12/2026` | 422 em `data_partida` | Não |
+| ID | Técnica | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-D01 | VL | D (2026-12-18) | 201, partida em D | Funcional | Positivo · limite | Regressão | Não |
+| CT-D02 | VL | D+90 (2027-03-18) | 201, partida em D+90 | Funcional | Positivo · limite | Regressão | Não |
+| CT-D03 | VL | D−1 (2026-12-17) | 422 em `data_partida` | Funcional | Negativo · limite | Regressão | Não |
+| CT-D04 | VL | D+91 (2027-03-19) | 422 em `data_partida` | Funcional | Negativo · limite | Regressão | Não |
+| CT-D05 | VL | Fixar 19/12 às 02:59:59Z e depois às 03:00:00Z em execuções separadas. Partida em 2026-12-18 nas duas | 201 às 23:59:59 de Recife. Um segundo depois, 422 em `data_partida`, pois já é dia 19 | Funcional | Positivo e negativo · limite | Regressão | Não |
+| CT-D06 | PE | Data inexistente `2027-02-29` ou formato `19/12/2026` | 422 em `data_partida` | Contrato | Negativo | Regressão | Não |
 
 ## Decisão sobre carga perigosa
 
 **R2 · Alta.** RF02 e RN11. Agendar V em cada linha, informando explicitamente o tipo de carga. “Omitido” significa que a chave não aparece no JSON.
 
-| ID | Técnica | Perigosa | MOPP | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- | --- |
-| CT-M01 | TD | Não | Verdadeiro | 201, total `290.00` | Não |
-| CT-M02 | TD | Não | Falso | 201, total `290.00` | Não |
-| CT-M03 | TD | Não | Omitido | 201, total `290.00` | Não |
-| CT-M04 | TD | Sim | Verdadeiro | 201, total `332.00` (210 × 1,20 + 80) | Não |
-| CT-M05 | TD | Sim | Falso | 422 por falta de habilitação, lista vazia | Não |
-| CT-M06 | TD | Sim | Omitido | 422 pelo padrão falso, lista vazia | Não |
+| ID | Técnica | Perigosa | MOPP | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-M01 | TD | Não | Verdadeiro | 201, total `290.00` | Funcional | Positivo | Regressão | Não |
+| CT-M02 | TD | Não | Falso | 201, total `290.00` | Funcional | Positivo | Regressão | Não |
+| CT-M03 | TD | Não | Omitido | 201, total `290.00` | Funcional | Positivo | Smoke + regressão | Não |
+| CT-M04 | TD | Sim | Verdadeiro | 201, total `332.00` (210 × 1,20 + 80) | Funcional | Positivo | Regressão | Não |
+| CT-M05 | TD | Sim | Falso | 422 por falta de habilitação, lista vazia | Funcional | Negativo | Smoke + regressão | Não |
+| CT-M06 | TD | Sim | Omitido | 422 pelo padrão falso, lista vazia | Funcional | Negativo | Regressão | Não |
 
 ## Decisão sobre disponibilidade
 
 **R3 · Crítica.** RF02, RN02 e RN10. Antes de cada tentativa, criar V, levar ao estado indicado e guardar seu ID. Tentar outra viagem com placa DEF5678, salvo indicação na linha. Para o mesmo CPF, usar a máscara `386.520.147-44`. “Outra” data é D+2. A primeira viagem deve manter o ID e o estado. Se aceita, a segunda deve ter ID subsequente e começar em AGENDADA.
 
-| ID | Técnica | Estado anterior | CPF | Data | Segunda viagem | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-C01 | TD | AGENDADA | Mesmo | Mesma | Válida | 409, só a primeira | Não |
-| CT-C02 | TD | EM_TRANSITO | Mesmo | Mesma | Válida | 409, só a primeira | Não |
-| CT-C03 | TD | ENTREGUE | Mesmo | Mesma | Válida | 201, duas viagens | Não |
-| CT-C04 | TD | CANCELADA | Mesmo | Mesma | Válida | 201, duas viagens | Não |
-| CT-C05 | TD | AGENDADA | Outro | Mesma | Válida | 201, duas viagens | Não |
-| CT-C06 | TD | AGENDADA | Mesmo | Outra | Válida | 201, duas viagens | Não |
-| CT-C07 | TD | AGENDADA | Mesmo | Mesma | Placa `123` (RN01) | 422 em `placa`, só a primeira | Não |
-| CT-C08 | TD | AGENDADA | Mesmo | Mesma | Perigosa sem MOPP (RN11) | 422 pela exigência de MOPP, só a primeira | Não |
+| ID | Técnica | Estado anterior | CPF | Data | Segunda viagem | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-C01 | TD | AGENDADA | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Smoke + regressão | Não |
+| CT-C02 | TD | EM_TRANSITO | Mesmo | Mesma | Válida | 409, só a primeira | Funcional | Negativo | Regressão | Não |
+| CT-C03 | TD | ENTREGUE | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
+| CT-C04 | TD | CANCELADA | Mesmo | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
+| CT-C05 | TD | AGENDADA | Outro | Mesma | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
+| CT-C06 | TD | AGENDADA | Mesmo | Outra | Válida | 201, duas viagens | Funcional | Positivo | Regressão | Não |
+| CT-C07 | TD | AGENDADA | Mesmo | Mesma | Placa `123` (RN01) | 422 em `placa`, só a primeira | Funcional | Negativo | Regressão | Não |
+| CT-C08 | TD | AGENDADA | Mesmo | Mesma | Perigosa sem MOPP (RN11) | 422 pela exigência de MOPP, só a primeira | Funcional | Negativo | Regressão | Não |
 
 ## Consulta individual
 
 **R6 · Média.** RF03. Consultar por ID com GET.
 
-| ID | Técnica | Preparação e ação | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- |
-| CT-G01 | PE | Criar V, guardar a resposta e consultar o ID recebido | 200 com os dados gravados de V, inclusive ID, `criada_em`, estado e total `290.00` | Não |
-| CT-G02 | PE | Base vazia, consultar o ID 999 | 404 no formato de erro. A lista permanece vazia | Não |
+| ID | Técnica | Preparação e ação | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-G01 | PE | Criar V, guardar a resposta e consultar o ID recebido | 200 com os dados gravados de V, inclusive ID, `criada_em`, estado e total `290.00` | Funcional | Positivo | Smoke + regressão | Não |
+| CT-G02 | PE | Base vazia, consultar o ID 999 | 404 no formato de erro. A lista permanece vazia | Funcional + contrato | Negativo | Regressão | Não |
 
 ## Transições de estado
 
 **R4 · Alta.** RF05 e RN09, com leitura posterior por RF03. Criar uma nova V para cada caso, exceto S18, que usa a base vazia. Partindo de AGENDADA, obter EM_TRANSITO ou CANCELADA diretamente e chegar a ENTREGUE via EM_TRANSITO. Aplicar um PATCH com o destino da linha. Os dois últimos casos tratam erros de entrada ou identificação (PE).
 
-| ID | Técnica | Estado anterior | Destino | Resposta e leitura posterior | Automação |
-| --- | --- | --- | --- | --- | --- |
-| CT-S01 | TE | AGENDADA | AGENDADA | 409, mantém AGENDADA | Não |
-| CT-S02 | TE | AGENDADA | EM_TRANSITO | 200, persiste EM_TRANSITO | Não |
-| CT-S03 | TE | AGENDADA | CANCELADA | 200, persiste CANCELADA | Não |
-| CT-S04 | TE | AGENDADA | ENTREGUE | 409, mantém AGENDADA | Não |
-| CT-S05 | TE | EM_TRANSITO | AGENDADA | 409, mantém EM_TRANSITO | Não |
-| CT-S06 | TE | EM_TRANSITO | EM_TRANSITO | 409, mantém EM_TRANSITO | Não |
-| CT-S07 | TE | EM_TRANSITO | CANCELADA | 409, mantém EM_TRANSITO | Não |
-| CT-S08 | TE | EM_TRANSITO | ENTREGUE | 200, persiste ENTREGUE | Não |
-| CT-S09 | TE | CANCELADA | AGENDADA | 409, mantém CANCELADA | Não |
-| CT-S10 | TE | CANCELADA | EM_TRANSITO | 409, mantém CANCELADA | Não |
-| CT-S11 | TE | CANCELADA | CANCELADA | 409, mantém CANCELADA | Não |
-| CT-S12 | TE | CANCELADA | ENTREGUE | 409, mantém CANCELADA | Não |
-| CT-S13 | TE | ENTREGUE | AGENDADA | 409, mantém ENTREGUE | Não |
-| CT-S14 | TE | ENTREGUE | EM_TRANSITO | 409, mantém ENTREGUE | Não |
-| CT-S15 | TE | ENTREGUE | CANCELADA | 409, mantém ENTREGUE | Não |
-| CT-S16 | TE | ENTREGUE | ENTREGUE | 409, mantém ENTREGUE | Não |
-| CT-S17 | PE | AGENDADA | FINALIZADA (desconhecido) | 422, permanece AGENDADA | Não |
-| CT-S18 | PE | ID 999 ausente | ENTREGUE | 404, nenhuma viagem criada | Não |
+| ID | Técnica | Estado anterior | Destino | Resposta e leitura posterior | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-S01 | TE | AGENDADA | AGENDADA | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Não |
+| CT-S02 | TE | AGENDADA | EM_TRANSITO | 200, persiste EM_TRANSITO | Funcional | Positivo | Smoke + regressão | Não |
+| CT-S03 | TE | AGENDADA | CANCELADA | 200, persiste CANCELADA | Funcional | Positivo | Regressão | Não |
+| CT-S04 | TE | AGENDADA | ENTREGUE | 409, mantém AGENDADA | Funcional | Negativo | Regressão | Não |
+| CT-S05 | TE | EM_TRANSITO | AGENDADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
+| CT-S06 | TE | EM_TRANSITO | EM_TRANSITO | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
+| CT-S07 | TE | EM_TRANSITO | CANCELADA | 409, mantém EM_TRANSITO | Funcional | Negativo | Regressão | Não |
+| CT-S08 | TE | EM_TRANSITO | ENTREGUE | 200, persiste ENTREGUE | Funcional | Positivo | Regressão | Não |
+| CT-S09 | TE | CANCELADA | AGENDADA | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
+| CT-S10 | TE | CANCELADA | EM_TRANSITO | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
+| CT-S11 | TE | CANCELADA | CANCELADA | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
+| CT-S12 | TE | CANCELADA | ENTREGUE | 409, mantém CANCELADA | Funcional | Negativo | Regressão | Não |
+| CT-S13 | TE | ENTREGUE | AGENDADA | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
+| CT-S14 | TE | ENTREGUE | EM_TRANSITO | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
+| CT-S15 | TE | ENTREGUE | CANCELADA | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
+| CT-S16 | TE | ENTREGUE | ENTREGUE | 409, mantém ENTREGUE | Funcional | Negativo | Regressão | Não |
+| CT-S17 | PE | AGENDADA | FINALIZADA (desconhecido) | 422, permanece AGENDADA | Contrato | Negativo | Regressão | Não |
+| CT-S18 | PE | ID 999 ausente | ENTREGUE | 404, nenhuma viagem criada | Funcional + contrato | Negativo | Regressão | Não |
 
 ## Listagem, filtros e páginas
 
@@ -220,49 +234,49 @@ Os três exemplos em [tests/test_exemplo.py](../tests/test_exemplo.py) têm cobe
 
 Em cada resposta 200, conferir `pagina` e `tamanho` conforme a consulta (padrão 1 e 10). A sequência mostra os registros esperados em `itens`. Os dois números seguintes são `total_itens` e `total_paginas`, após os filtros e antes de recortar a página.
 
-| ID | Técnica | Base | Parâmetros | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- | --- |
-| CT-P01 | PE | Vazia | Sem parâmetros | 200 · [] · 0 / 0 | Não |
-| CT-P02 | PE | X | Sem parâmetros | 200 · [B, C, E, A] · 4 / 1 | Não |
-| CT-P03 | VL | X | pagina=1&tamanho=3 | 200 · [B, C, E] · 4 / 2 | Não |
-| CT-P04 | VL | X | pagina=2&tamanho=3 | 200 · [A] · 4 / 2 | Não |
-| CT-P05 | PE | X | placa=` abc-1234 ` (RN01) | 200 · [B, E, A] · 3 / 1 | Não |
-| CT-P06 | PE | X | status=AGENDADA | 200 · [C, A] · 2 / 1 | Não |
-| CT-P07 | PE | X | placa=ABC1234&status=AGENDADA | 200 · [A] · 1 / 1 | Não |
-| CT-P08 | VL | X | pagina=2&tamanho=2 ou pagina=1&tamanho=50 | 200 · [E, A] · 4 / 2 e 200 · [B, C, E, A] · 4 / 1 | Não |
-| CT-P09 | VL | X | pagina=0 ou pagina=−1 | 422 em `pagina` | Não |
-| CT-P10 | VL | X | tamanho=0 ou tamanho=51 | 422 em `tamanho` | Não |
-| CT-P11 | PE | X | status=FINALIZADA | 422 em `status` | Não |
-| CT-P12 | VL | X | pagina=1&tamanho=1 | 200 · [B] · 4 / 4 | Não |
-| CT-P13 | PE | X | placa=DEF5678&status=ENTREGUE | 200 · [] · 0 / 0 | Não |
+| ID | Técnica | Base | Parâmetros | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-P01 | PE | Vazia | Sem parâmetros | 200 · [] · 0 / 0 | Funcional | Positivo | Smoke + regressão | Não |
+| CT-P02 | PE | X | Sem parâmetros | 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo | Regressão | Não |
+| CT-P03 | VL | X | pagina=1&tamanho=3 | 200 · [B, C, E] · 4 / 2 | Funcional | Positivo · limite | Regressão | Não |
+| CT-P04 | VL | X | pagina=2&tamanho=3 | 200 · [A] · 4 / 2 | Funcional | Positivo · limite | Regressão | Não |
+| CT-P05 | PE | X | placa=` abc-1234 ` (RN01) | 200 · [B, E, A] · 3 / 1 | Funcional | Positivo | Regressão | Não |
+| CT-P06 | PE | X | status=AGENDADA | 200 · [C, A] · 2 / 1 | Funcional | Positivo | Regressão | Não |
+| CT-P07 | PE | X | placa=ABC1234&status=AGENDADA | 200 · [A] · 1 / 1 | Funcional | Positivo | Regressão | Não |
+| CT-P08 | VL | X | pagina=2&tamanho=2 ou pagina=1&tamanho=50 | 200 · [E, A] · 4 / 2 e 200 · [B, C, E, A] · 4 / 1 | Funcional | Positivo · limite | Regressão | Não |
+| CT-P09 | VL | X | pagina=0 ou pagina=−1 | 422 em `pagina` | Contrato | Negativo · limite | Regressão | Não |
+| CT-P10 | VL | X | tamanho=0 ou tamanho=51 | 422 em `tamanho` | Contrato | Negativo · limite | Regressão | Não |
+| CT-P11 | PE | X | status=FINALIZADA | 422 em `status` | Contrato | Negativo | Regressão | Não |
+| CT-P12 | VL | X | pagina=1&tamanho=1 | 200 · [B] · 4 / 4 | Funcional | Positivo · limite | Regressão | Não |
+| CT-P13 | PE | X | placa=DEF5678&status=ENTREGUE | 200 · [] · 0 / 0 | Funcional | Positivo | Regressão | Não |
 
 ## Rotas de apoio
 
 **R7 · Baixa.** RF06. Verificar a resposta e, após o reset, consultar a listagem antes de terminar o caso. A versão exata não é fixada por RF06.
 
-| ID | Técnica | Preparação e ação | Resultado esperado | Automação |
-| --- | --- | --- | --- | --- |
-| CT-H01 | PE | Consultar `GET /health` | 200, `status` igual a `ok` e `versao` preenchida como texto | Parcial · `test_health` |
-| CT-H02 | PE | Criar V e executar `POST /api/v1/_teste/reset` | 204 sem corpo, lista vazia e ID anterior retorna 404 | Não |
-| CT-H03 | PE | Executar o reset com base vazia | 204 sem corpo, nenhuma viagem criada | Não |
+| ID | Técnica | Preparação e ação | Resultado esperado | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-H01 | PE | Consultar `GET /health` | 200, `status` igual a `ok` e `versao` preenchida como texto | Contrato | Positivo | Smoke + regressão | Parcial · `test_health` |
+| CT-H02 | PE | Criar V e executar `POST /api/v1/_teste/reset` | 204 sem corpo, lista vazia e ID anterior retorna 404 | Funcional + contrato | Positivo | Smoke + regressão | Não |
+| CT-H03 | PE | Executar o reset com base vazia | 204 sem corpo, nenhuma viagem criada | Funcional + contrato | Positivo | Regressão | Não |
 
 ## Cenários dependentes de premissa
 
 **Exploração.** Reusar Q, V e o isolamento dos demais casos. Os IDs e as perguntas correspondem à [análise da especificação](01_analise_especificacao.md). As expectativas deste grupo são provisórias. Não registrar um defeito ou marcar `xfail` com base apenas nelas.
 
-| ID | Premissa | Regra | Técnica | Entrada | Expectativa provisória | Automação |
-| --- | --- | --- | --- | --- | --- | --- |
-| CT-PLACA-01 | AMB-01 | RF02, RN01 | PE | Agendar V com `AB-C1234`, `ABC--1234` e `ABC-1D23` separadamente | 422 em `placa` | Não |
-| CT-CPF-01 | AMB-02 | RF02, RN02 | PE | Agendar V com `386/520/147-44` | 422 em `motorista_cpf` | Não |
-| CT-LOCAL-01 | AMB-03 | RF02, RN03 | PE | Agendar V com origem só de espaços ou Recife → ` recife ` | 422 por origem vazia ou localidades iguais | Não |
-| CT-LOCAL-02 | AMB-03 | RF02, RN03 | PE | Agendar V de São Paulo para Sao Paulo | 201, grafias distintas | Não |
-| CT-PAG-01 | AMB-04 | RF04 | VL | Criar 15 V em dias sucessivos D+1 a D+15. Listar página 3 com tamanho 10 | 200, lista vazia, página 3, tamanho 10, 15 itens e 2 páginas | Não |
-| CT-FILTRO-01 | AMB-05 | RF04, RN01 | PE | Na base vazia, listar com placa `123` e depois `ABC1234` | 422 em `placa`, depois 200 sem itens e com totais zero | Não |
-| CT-STATUS-01 | AMB-06 | RF05 | PE | Com ID 999 ausente, solicitar FINALIZADA e depois ENTREGUE | 422 em `status`, depois 404 | Não |
-| CT-TIPO-01 | AMB-07 | RF01 | PE | Cotar Q com peso `"1000"` ou carga perigosa `"true"` como strings | 422 no campo enviado como string | Não |
-| CT-TIPO-02 | AMB-07 | RF02 | PE | Agendar V com MOPP omitido e em nova execução com `null` | 201 com o padrão falso, depois 422 em `motorista_mopp` | Não |
-| CT-DIST-01 | AMB-08 | RF01, RN05 | VL | Cotar Q enviando os literais JSON `100.50`, `100.5` e `100.51` sem reserializar | 200 com total `291.05` nos dois primeiros e 422 em `distancia_km` no último | Não |
-| CT-CRIACAO-01 | AMB-09 | RF02, RF03 | PE | À 01:00Z de 19/12/2026, criar V e consultar seu ID | 201, depois 200. Ambos os instantes equivalem a `2026-12-18T22:00:00-03:00` | Não |
-| CT-ERROS-01 | AMB-10 | RF01, RN04, RN05 | PE | Cotar Q com MOTO, 0,5 km e peso ausente | 422 com `tipo_veiculo`, `distancia_km` e `peso_carga_kg` | Não |
+| ID | Premissa | Regra | Técnica | Entrada | Expectativa provisória | Tipo | Perfil | Suíte | Automação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CT-PLACA-01 | AMB-01 | RF02, RN01 | PE | Agendar V com `AB-C1234`, `ABC--1234` e `ABC-1D23` separadamente | 422 em `placa` | Funcional | Negativo | Exploratório | Não |
+| CT-CPF-01 | AMB-02 | RF02, RN02 | PE | Agendar V com `386/520/147-44` | 422 em `motorista_cpf` | Funcional | Negativo | Exploratório | Não |
+| CT-LOCAL-01 | AMB-03 | RF02, RN03 | PE | Agendar V com origem só de espaços ou Recife → ` recife ` | 422 por origem vazia ou localidades iguais | Funcional | Negativo | Exploratório | Não |
+| CT-LOCAL-02 | AMB-03 | RF02, RN03 | PE | Agendar V de São Paulo para Sao Paulo | 201, grafias distintas | Funcional | Positivo | Exploratório | Não |
+| CT-PAG-01 | AMB-04 | RF04 | VL | Criar 15 V em dias sucessivos D+1 a D+15. Listar página 3 com tamanho 10 | 200, lista vazia, página 3, tamanho 10, 15 itens e 2 páginas | Funcional | Positivo · limite | Exploratório | Não |
+| CT-FILTRO-01 | AMB-05 | RF04, RN01 | PE | Na base vazia, listar com placa `123` e depois `ABC1234` | 422 em `placa`, depois 200 sem itens e com totais zero | Funcional | Positivo e negativo | Exploratório | Não |
+| CT-STATUS-01 | AMB-06 | RF05 | PE | Com ID 999 ausente, solicitar FINALIZADA e depois ENTREGUE | 422 em `status`, depois 404 | Funcional + contrato | Negativo | Exploratório | Não |
+| CT-TIPO-01 | AMB-07 | RF01 | PE | Cotar Q com peso `"1000"` ou carga perigosa `"true"` como strings | 422 no campo enviado como string | Contrato | Negativo | Exploratório | Não |
+| CT-TIPO-02 | AMB-07 | RF02 | PE | Agendar V com MOPP omitido e em nova execução com `null` | 201 com o padrão falso, depois 422 em `motorista_mopp` | Contrato | Positivo e negativo | Exploratório | Não |
+| CT-DIST-01 | AMB-08 | RF01, RN05 | VL | Cotar Q enviando os literais JSON `100.50`, `100.5` e `100.51` sem reserializar | 200 com total `291.05` nos dois primeiros e 422 em `distancia_km` no último | Funcional | Positivo e negativo · limite | Exploratório | Não |
+| CT-CRIACAO-01 | AMB-09 | RF02, RF03 | PE | À 01:00Z de 19/12/2026, criar V e consultar seu ID | 201, depois 200. Ambos os instantes equivalem a `2026-12-18T22:00:00-03:00` | Contrato | Positivo | Exploratório | Não |
+| CT-ERROS-01 | AMB-10 | RF01, RN04, RN05 | PE | Cotar Q com MOTO, 0,5 km e peso ausente | 422 com `tipo_veiculo`, `distancia_km` e `peso_carga_kg` | Funcional + contrato | Negativo | Exploratório | Não |
 
 Nos exemplos fornecidos, CT-F03 cobre os valores monetários, CT-L01 identifica o campo inválido e CT-H01 verifica o estado de saúde. Ainda falta verificar, respectivamente, os demais campos e a ausência de gravação, o contrato completo de erro e a versão. As variações de um mesmo ID devem ser consideradas separadamente na execução.

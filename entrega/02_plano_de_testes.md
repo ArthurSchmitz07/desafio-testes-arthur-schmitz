@@ -47,6 +47,18 @@ Automatizar com `pytest` os casos de regressão com expectativa definida. Explor
 
 Ao encontrar uma falha, repetir o caso isolado, revisar os dados e o cálculo esperado e guardar a requisição e a resposta. Para um defeito confirmado, relacionar a regra, o caso, o teste e o relatório `DEF-NN`. Marcar com `xfail` estrito apenas o cenário que reproduz o defeito. Investigar qualquer `XPASS`.
 
+### Seleção para a integração contínua
+
+O [catálogo de casos](03_casos_de_teste.md) distingue o objetivo do teste, o perfil dos dados e a suíte de execução. Um caso funcional pode verificar também o contrato HTTP. Uma entrada rejeitada conforme a regra conta como teste negativo aprovado.
+
+| Seleção | Critério | Execução |
+|---|---|---|
+| Smoke | 10 casos essenciais para detectar rapidamente falhas nas rotas, na cobrança e nas restrições de agendamento | Rodar os já automatizados com `pytest -m smoke` em cada push |
+| Regressão | 97 casos com expectativa definida, incluindo os 10 de smoke | Selecionar com `pytest -m regressao` ou executar toda a suíte automatizada, sem filtro, para medir cobertura na CI |
+| Exploração | 12 cenários ligados às premissas da T1 | Investigar separadamente. Só incluir na regressão após confirmar a expectativa |
+
+Os números acima contam IDs planejados. Na CI, contar os testes efetivamente coletados pelo pytest. Executar a suíte completa mesmo após uma falha no smoke, desde que a instalação tenha terminado com sucesso. Usar só a execução completa para as métricas finais, sem somar o smoke novamente. Examinar as falhas esperadas pelo ID do defeito mesmo quando o processo terminar com sucesso.
+
 ## 4. Ambiente e dados de teste
 
 - **Local.** Windows, Python 3.12.14 em `.venv`, dependências de `requirements.txt`, FastAPI 0.115.6 e pytest 8.3.4. Executar `pytest` na raiz, sem servidor externo. Repetir no GitHub Actions a cada push com Python 3.12 e cobertura de `app`.
