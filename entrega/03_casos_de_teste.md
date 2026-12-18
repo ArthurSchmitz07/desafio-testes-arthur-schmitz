@@ -82,7 +82,7 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 - **CT-F10.** (3,50 × 1.000,3 + 180) × 0,90 = 3.312,945. O meio centavo eleva o frete para R$ 3.312,95.
 - **CT-F12 e CT-F13.** 4,90 × 1.200,3 × 1,20 + 260 = 7.317,764. Com o desconto, 6.585,9876 vira R$ 6.585,99. Arredondar antes do desconto daria R$ 6.585,98. As três praças para cinco eixos custam R$ 111,00. Assim, cotação e viagem devem totalizar R$ 6.696,99.
 
-“Sim” identifica o teste automatizado. “Não” indica implementação pendente. Os dez testes de smoke estão em [test_smoke.py](../tests/test_smoke.py). O caso de regressão CT-G02 está em [test_consultas.py](../tests/test_consultas.py).
+“Sim” identifica o teste automatizado. “Não” indica implementação pendente. Um ID pode ter várias entradas parametrizadas. Os testes estão agrupados em [smoke](../tests/test_smoke.py), [consultas](../tests/test_consultas.py), [cálculos](../tests/test_calculos.py) e [limites](../tests/test_limites.py). A referência DEF indica uma divergência reproduzida.
 
 ## Frete e pedágio
 
@@ -90,20 +90,20 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 
 | ID | Técnica | Entrada | HTTP · frete / pedágio / total | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CT-F01 | PE | VUC, 100 km, 2 praças | 200 · 290.00 / 29.60 / 319.60 | Funcional | Positivo | Regressão | Não |
-| CT-F02 | PE | TOCO, 100 km, 2 praças | 200 · 400.00 / 29.60 / 429.60 | Funcional | Positivo | Regressão | Não |
+| CT-F01 | PE | VUC, 100 km, 2 praças | 200 · 290.00 / 29.60 / 319.60 | Funcional | Positivo | Regressão | Sim · `test_tarifas_por_veiculo` |
+| CT-F02 | PE | TOCO, 100 km, 2 praças | 200 · 400.00 / 29.60 / 429.60 | Funcional | Positivo | Regressão | Sim · `test_tarifas_por_veiculo` |
 | CT-F03 | PE | TRUCK, 100 km, 8.000 kg, 2 praças | 200 · 530.00 / 44.40 / 574.40 | Funcional | Positivo | Smoke + regressão | Sim · `test_cotacao_truck_sem_adicionais` |
-| CT-F04 | PE | CARRETA, 100 km, 2 praças | 200 · 750.00 / 74.00 / 824.00 | Funcional | Positivo | Regressão | Não |
-| CT-F05 | PE | BITREM, 100 km, 2 praças | 200 · 960.00 / 103.60 / 1063.60 | Funcional | Positivo | Regressão | Não |
-| CT-F06 | PE | Q sem os opcionais | 200 · 290.00 / 0.00 / 290.00, `carga_perigosa=false` e `pracas_pedagio=0` | Funcional + contrato | Positivo | Regressão | Não |
-| CT-F07 | VL | VUC, 999,9 km | 200 · 2179.79 / 0.00 / 2179.79 | Funcional | Positivo · limite | Regressão | Não |
-| CT-F08 | VL | VUC, 1.000 km | 200 · 1962.00 / 0.00 / 1962.00 | Funcional | Positivo · limite | Regressão | Não |
-| CT-F09 | VL | VUC, 1.000,1 km | 200 · 1962.19 / 0.00 / 1962.19 | Funcional | Positivo · limite | Regressão | Não |
-| CT-F10 | VL | TRUCK, 1.000,3 km, empate no meio centavo | 200 · 3312.95 / 0.00 / 3312.95 | Funcional | Positivo · limite | Regressão | Não |
-| CT-F11 | PE | CARRETA, 100 km, carga perigosa, sem praças | 200 · 848.00 / 0.00 / 848.00 | Funcional | Positivo | Regressão | Não |
-| CT-F12 | PE | CARRETA, 1.200,3 km, perigosa, 3 praças | 200 · 6585.99 / 111.00 / 6696.99 | Funcional | Positivo | Regressão | Não |
-| CT-F13 | PE | Agendar V com os dados de F12 e MOPP verdadeiro | 201 · 6585.99 / 111.00 / 6696.99, inclusive na leitura | Funcional | Positivo | Regressão | Não |
-| CT-F14 | PE | Com V cadastrada, cotar Q e consultar a base | 200 · 290.00 / 0.00 / 290.00. Apenas V permanece, sem alterações | Funcional | Positivo | Regressão | Não |
+| CT-F04 | PE | CARRETA, 100 km, 2 praças | 200 · 750.00 / 74.00 / 824.00 | Funcional | Positivo | Regressão | Sim · `test_tarifas_por_veiculo` |
+| CT-F05 | PE | BITREM, 100 km, 2 praças | 200 · 960.00 / 103.60 / 1063.60 | Funcional | Positivo | Regressão | Sim · `test_tarifas_por_veiculo` ([DEF-02](defeitos/DEF-02.md)) |
+| CT-F06 | PE | Q sem os opcionais | 200 · 290.00 / 0.00 / 290.00, `carga_perigosa=false` e `pracas_pedagio=0` | Funcional + contrato | Positivo | Regressão | Sim · `test_cotacao_com_opcionais_omitidos` |
+| CT-F07 | VL | VUC, 999,9 km | 200 · 2179.79 / 0.00 / 2179.79 | Funcional | Positivo · limite | Regressão | Sim · `test_fronteira_do_desconto` |
+| CT-F08 | VL | VUC, 1.000 km | 200 · 1962.00 / 0.00 / 1962.00 | Funcional | Positivo · limite | Regressão | Sim · `test_fronteira_do_desconto` ([DEF-03](defeitos/DEF-03.md)) |
+| CT-F09 | VL | VUC, 1.000,1 km | 200 · 1962.19 / 0.00 / 1962.19 | Funcional | Positivo · limite | Regressão | Sim · `test_fronteira_do_desconto` |
+| CT-F10 | VL | TRUCK, 1.000,3 km, empate no meio centavo | 200 · 3312.95 / 0.00 / 3312.95 | Funcional | Positivo · limite | Regressão | Sim · `test_arredonda_meio_centavo_para_cima` ([DEF-04](defeitos/DEF-04.md)) |
+| CT-F11 | PE | CARRETA, 100 km, carga perigosa, sem praças | 200 · 848.00 / 0.00 / 848.00 | Funcional | Positivo | Regressão | Sim · `test_adicional_apenas_sobre_distancia` ([DEF-05](defeitos/DEF-05.md)) |
+| CT-F12 | PE | CARRETA, 1.200,3 km, perigosa, 3 praças | 200 · 6585.99 / 111.00 / 6696.99 | Funcional | Positivo | Regressão | Sim · `test_combina_adicional_desconto_e_pedagio` ([DEF-05](defeitos/DEF-05.md)) |
+| CT-F13 | PE | Agendar V com os dados de F12 e MOPP verdadeiro | 201 · 6585.99 / 111.00 / 6696.99, inclusive na leitura | Funcional | Positivo | Regressão | Sim · `test_agendamento_preserva_valores_financeiros` ([DEF-05](defeitos/DEF-05.md)) |
+| CT-F14 | PE | Com V cadastrada, cotar Q e consultar a base | 200 · 290.00 / 0.00 / 290.00. Apenas V permanece, sem alterações | Funcional | Positivo | Regressão | Sim · `test_cotacao_preserva_viagem_existente` |
 
 ## Limites de entrada
 
@@ -112,18 +112,18 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 | ID | Técnica | Regra | Entrada | Resultado esperado | Tipo | Perfil | Suíte | Automação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | CT-L01 | PE | RN04 | MOTO, 10 km, 50 kg | 422 em `tipo_veiculo` | Funcional + contrato | Negativo | Smoke + regressão | Sim · `test_tipo_de_veiculo_inexistente` |
-| CT-L02 | VL | RN04 | Peso −1 ou 0 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Não |
-| CT-L03 | VL | RN04 | VUC, 1 kg | 200, frete e total `290.00` | Funcional | Positivo · limite | Regressão | Não |
-| CT-L04 | VL | RN04 | Cada veículo com M−1 e M kg | 200. Frete e total iguais, na ordem dos veículos acima. Valores de `290.00`, `400.00`, `530.00`, `750.00` e `960.00` | Funcional | Positivo · limite | Regressão | Não |
-| CT-L05 | VL | RN04 | Cada veículo com M+1 kg | 422 em `peso_carga_kg` para os cinco tipos | Funcional | Negativo · limite | Regressão | Não |
-| CT-L06 | VL | RN05 | Distância 1 e 3.000 km | 200, frete e total `82.10` e `5742.00`, respectivamente | Funcional | Positivo · limite | Regressão | Não |
-| CT-L07 | VL | RN05 | Distância 0,9 ou 3.000,1 km | 422 em `distancia_km` | Funcional | Negativo · limite | Regressão | Não |
-| CT-L08 | PE | RN05 | Distância 12,34 km | 422 em `distancia_km` | Funcional | Negativo | Regressão | Não |
-| CT-L09 | VL | RN07 | 0 e 50 praças explícitas | 200, frete `290.00`. Pedágios `0.00` e `740.00`, totais `290.00` e `1030.00` | Funcional | Positivo · limite | Regressão | Não |
-| CT-L10 | VL | RF01 | −1 ou 51 praças | 422 em `pracas_pedagio` | Funcional | Negativo · limite | Regressão | Não |
-| CT-L11 | PE | RF01 | Omitir, um por vez, tipo, peso e distância | 422 em `tipo_veiculo`, `peso_carga_kg` ou `distancia_km`, conforme a omissão | Contrato | Negativo | Regressão | Não |
-| CT-L12 | PE | RF01 | Peso como lista vazia ou como 1,5 kg | 422 em `peso_carga_kg` | Contrato | Negativo | Regressão | Não |
-| CT-L13 | PE | RN04, RN05 | Peso 0, distância 0 e 51 praças juntos | 422 com `peso_carga_kg`, `distancia_km` e `pracas_pedagio` | Funcional + contrato | Negativo | Regressão | Não |
+| CT-L02 | VL | RN04 | Peso −1 ou 0 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_peso_nao_positivo` |
+| CT-L03 | VL | RN04 | VUC, 1 kg | 200, frete e total `290.00` | Funcional | Positivo · limite | Regressão | Sim · `test_aceita_um_quilo` |
+| CT-L04 | VL | RN04 | Cada veículo com M−1 e M kg | 200. Frete e total iguais, na ordem dos veículos acima. Valores de `290.00`, `400.00`, `530.00`, `750.00` e `960.00` | Funcional | Positivo · limite | Regressão | Sim · `test_aceita_peso_ate_capacidade` ([DEF-06](defeitos/DEF-06.md) apenas para M kg) |
+| CT-L05 | VL | RN04 | Cada veículo com M+1 kg | 422 em `peso_carga_kg` para os cinco tipos | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_peso_acima_da_capacidade` |
+| CT-L06 | VL | RN05 | Distância 1 e 3.000 km | 200, frete e total `82.10` e `5742.00`, respectivamente | Funcional | Positivo · limite | Regressão | Sim · `test_aceita_extremos_da_distancia` |
+| CT-L07 | VL | RN05 | Distância 0,9 ou 3.000,1 km | 422 em `distancia_km` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_distancia_invalida` |
+| CT-L08 | PE | RN05 | Distância 12,34 km | 422 em `distancia_km` | Funcional | Negativo | Regressão | Sim · `test_rejeita_distancia_invalida` |
+| CT-L09 | VL | RN07 | 0 e 50 praças explícitas | 200, frete `290.00`. Pedágios `0.00` e `740.00`, totais `290.00` e `1030.00` | Funcional | Positivo · limite | Regressão | Sim · `test_aceita_extremos_de_pracas` |
+| CT-L10 | VL | RF01 | −1 ou 51 praças | 422 em `pracas_pedagio` | Funcional | Negativo · limite | Regressão | Sim · `test_rejeita_quantidade_de_pracas` |
+| CT-L11 | PE | RF01 | Omitir, um por vez, tipo, peso e distância | 422 em `tipo_veiculo`, `peso_carga_kg` ou `distancia_km`, conforme a omissão | Contrato | Negativo | Regressão | Sim · `test_rejeita_campo_obrigatorio_ausente` |
+| CT-L12 | PE | RF01 | Peso como lista vazia ou como 1,5 kg | 422 em `peso_carga_kg` | Contrato | Negativo | Regressão | Sim · `test_rejeita_tipo_incompativel_de_peso` |
+| CT-L13 | PE | RN04, RN05 | Peso 0, distância 0 e 51 praças juntos | 422 com `peso_carga_kg`, `distancia_km` e `pracas_pedagio` | Funcional + contrato | Negativo | Regressão | Sim · `test_retorna_um_erro_por_campo_invalido` |
 
 ## Cadastro da viagem
 
@@ -144,7 +144,7 @@ Cada valor monetário é uma string com ponto e duas casas decimais. Calcular co
 | CT-A11 | PE | RN03 | Destino vazio | 422 em `destino` | Funcional | Negativo | Regressão | Não |
 | CT-A12 | PE | RN03 | Recife → Recife ou Recife → RECIFE | 422 pela igualdade das localidades | Funcional | Negativo | Regressão | Não |
 | CT-A13 | PE | RF02 | Omitir, um por vez, placa, nome, CPF, origem, destino e partida | 422 com o nome do campo omitido em cada tentativa | Contrato | Negativo | Regressão | Não |
-| CT-A14 | VL | RN04 | VUC com 3.001 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Não |
+| CT-A14 | VL | RN04 | VUC com 3.001 kg | 422 em `peso_carga_kg` | Funcional | Negativo · limite | Regressão | Sim · `test_impede_agendamento_acima_da_capacidade` |
 
 ## Partida e fuso horário
 
